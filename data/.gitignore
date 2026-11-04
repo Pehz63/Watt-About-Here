@@ -1,0 +1,4 @@
+raw/*
+interim/*
+!raw/.gitkeep
+!interim/.gitkeep
