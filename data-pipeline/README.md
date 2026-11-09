@@ -25,6 +25,15 @@ data-pipeline/
 └── tests/
 ```
 
+## Current scripts (provisional)
+
+These support the [zip code lookup prototype](../frontend/zip-lookup/README.md). They are stdlib-only Python and do not follow the per-source layout above yet.
+
+| Script | Purpose |
+|---|---|
+| `fetch_census_zcta.py` | Download the newest Census Gazetteer ZCTA file to `data/raw/gaz_zcta/` and print its checksum |
+| `build_zip_lookup.py` | Join the IM3 atlas CSV (`data/raw/im3/`) to the ZCTA points and write `data/processed/zip_lookup_data.js` |
+
 ## To fill in
 
 - Language decision (link ADR):

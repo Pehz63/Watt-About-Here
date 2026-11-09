@@ -4,7 +4,7 @@ A free web tool that shows residents what a hyperscale data center would mean fo
 
 Course project for CSCI 8980 (Sustainable Computing), University of Minnesota, Fall 2026.
 
-**Status:** scaffold only. No application code yet. See [docs/roadmap.md](docs/roadmap.md).
+**Status:** early development. One working prototype exists, the [zip code lookup](frontend/zip-lookup/README.md) (nearest data centers to a zip code). Everything else is scaffold. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Design principles
 
@@ -44,7 +44,9 @@ Each folder has its own README explaining its purpose, status, and conventions.
 
 ## Quick start
 
-Only the database and cache run today.
+**Try the zip code lookup prototype** (no installs, no database): clone the repository and open `frontend/zip-lookup/index.html` in a browser. Details and how to rebuild its data: [frontend/zip-lookup/README.md](frontend/zip-lookup/README.md).
+
+**Database and cache** (the only other parts that run today):
 
 ```bash
 cp .env.example .env

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nearest Data Centers</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 52rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.4; }
+  form { display: flex; gap: .5rem; margin: 1rem 0; }
+  input { font-size: 1.1rem; padding: .4rem .6rem; width: 10rem; }
+  button { font-size: 1.1rem; padding: .4rem .9rem; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+  th, td { text-align: left; padding: .4rem .5rem; border-bottom: 1px solid #ccc; }
+  .unknown { color: #666; font-style: italic; }
+  .error { color: #a00; }
+  footer { margin-top: 2rem; font-size: .85rem; color: #444; }
+</style>
+</head>
+<body>
+<h1>Nearest data centers</h1>
+<p>Enter a U.S. zip code to see the 5 closest known data centers.</p>
+
+<form id="form">
+  <input id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 20147" autocomplete="off" aria-label="Zip code">
+  <button type="submit">Look up</button>
+</form>
+
+<div id="msg" role="status"></div>
+<div id="out"></div>
+
+<footer>
+  <p>Distance is straight-line (miles) from the internal point of the zip code area to each facility, not from your address.
+     Size is the mapped land area of the site or building outline, shown in football fields (1 field = 57,600 sq ft, end zones included; hover for square feet). It is not power capacity or floor area, and is unknown for sites mapped as a single point.
+     The list is incomplete: the data is crowd-sourced, so a facility missing here may still exist. It covers existing sites only.</p>
+  <p id="attr"></p>
+</footer>
+
+<script src="../../data/processed/zip_lookup_data.js"></script>
+<script>
+(function () {
+  var D = window.DATA;
+  var msg = document.getElementById("msg");
+  var out = document.getElementById("out");
+
+  if (!D) {
+    msg.className = "error";
+    msg.textContent = "Data file not found (data/processed/zip_lookup_data.js). Open this page from a full clone of the repository, or see frontend/zip-lookup/README.md to rebuild it.";
+    return;
+  }
+  document.getElementById("attr").textContent = D.attribution.facilities + " " + D.attribution.zip;
+
+  function haversineMiles(lat1, lon1, lat2, lon2) {
+    var R = 3958.7613, rad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * rad, dLon = (lon2 - lon1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.sqrt(a));
+  }
+
+  // American football field including end zones: 360 ft x 160 ft = 57,600 sq ft.
+  var FIELD_SQFT = 57600;
+  function fieldsText(sqft) {
+    if (!sqft) return null;
+    var n = sqft / FIELD_SQFT;
+    if (n < 0.1) return "< 0.1";
+    if (n < 10) return n.toFixed(1);
+    return Math.round(n).toLocaleString("en-US");
+  }
+
+  function cell(tr, value) {
+    var td = document.createElement("td");
+    if (value === null || value === undefined || value === "") {
+      td.textContent = "unknown";
+      td.className = "unknown";
+    } else {
+      td.textContent = value;
+    }
+    tr.appendChild(td);
+  }
+
+  function lookup(zip) {
+    out.textContent = "";
+    msg.className = "";
+    if (!/^\d{5}$/.test(zip)) {
+      msg.className = "error";
+      msg.textContent = "Enter a 5-digit zip code.";
+      return;
+    }
+    var pt = D.zips[zip];
+    if (!pt) {
+      msg.className = "error";
+      msg.textContent = "Zip " + zip + " has no location in the Census ZIP Code Tabulation Area list (some zips, such as PO boxes, are missing).";
+      return;
+    }
+    var ranked = D.facilities.map(function (f) {
+      return { f: f, miles: haversineMiles(pt[0], pt[1], f.lat, f.lon) };
+    }).sort(function (a, b) { return a.miles - b.miles; }).slice(0, 5);
+
+    msg.textContent = "Nearest " + ranked.length + " data centers to " + zip + ":";
+    var table = document.createElement("table");
+    var head = table.insertRow();
+    ["#", "Data center name", "Operator", "County, State", "Size (football fields)", "Distance (miles)"].forEach(function (h) {
+      var th = document.createElement("th"); th.textContent = h; head.appendChild(th);
+    });
+    ranked.forEach(function (r, i) {
+      var tr = table.insertRow();
+      cell(tr, i + 1);
+      cell(tr, r.f.name);
+      cell(tr, r.f.operator);
+      var place = [r.f.county, r.f.state].filter(Boolean).join(", ");
+      cell(tr, place || null);
+      cell(tr, fieldsText(r.f.sqft));
+      if (r.f.sqft) tr.cells[tr.cells.length - 1].title = r.f.sqft.toLocaleString("en-US") + " sq ft";
+      cell(tr, r.miles.toFixed(1));
+    });
+    out.appendChild(table);
+  }
+
+  document.getElementById("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    lookup(document.getElementById("zip").value.trim());
+  });
+})();
+</script>
+</body>
+</html>

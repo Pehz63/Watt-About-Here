@@ -20,3 +20,7 @@ The public interface: a search box for zip code, town, city, or county; a risk p
 - Build command:
 - API base URL variable:
 - Folder structure:
+
+## Zip lookup prototype
+
+A working static page lives in `zip-lookup/`. Setup, rebuild steps, and limitations: [zip-lookup/README.md](zip-lookup/README.md).
