@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Watt About Here</title>
+  <link rel="stylesheet" href="/public/style.css" />
+</head>
+<body>
+
+  <section id="pad"></section>
+
+  <section id="input">
+    <h1>Watt About Here</h1>
+    <form id="form">
+      <input
+        id="zip"
+        inputmode="numeric"
+        maxlength="5"
+        placeholder="e.g. 20147"
+        autocomplete="off"
+        aria-label="Zip code"
+      >
+      <button type="submit">Look up</button>
+    </form>
+  </section>
+
+  <section id="status">
+    <ul id="status_out"></ul>
+  </section>
+
+  <section id="dc">
+    <div><p id="dc_msg" role="status"></p></div>
+    <div id="dc_out"></div>
+    <div><p id="dc_attr"></p></div>
+  </section>
+
+  <script src="/public/status.js"></script>
+  <script src="/public/dc.js"></script>
+  <script defer>
+    document.getElementById("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const zip_code = document.getElementById("zip").value.trim();
+      lookup(zip_code, "/public/data").then(createStatus);
+      dc(zip_code);
+    });
+  </script>
+</body>
+</html>
+
