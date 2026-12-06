@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watt About Here</title>
-  <link rel="stylesheet" href="/public/style.css" />
+  <link rel="stylesheet" href="./public/style.css" />
 </head>
 <body>
 
@@ -35,13 +35,13 @@
     <div><p id="dc_attr"></p></div>
   </section>
 
-  <script src="/public/status.js"></script>
-  <script src="/public/dc.js"></script>
+  <script src="./public/status.js"></script>
+  <script src="./public/dc.js"></script>
   <script defer>
     document.getElementById("form").addEventListener("submit", function (e) {
       e.preventDefault();
       const zip_code = document.getElementById("zip").value.trim();
-      lookup(zip_code, "/public/data").then(createStatus);
+      lookup(zip_code, "./public/data").then(createStatus);
       dc(zip_code);
     });
   </script>
