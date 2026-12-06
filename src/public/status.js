@@ -171,7 +171,7 @@ async function lookup(zip, base = '/data') {
         scale: `regional average (${CORE.egrid[egridIdx]?.[0] ?? 'n/a'})`,
       },
       ozonePm25NonattainmentPollutants: {
-        title: 'Ozone / fine-particle (PM2.5) standards the county currently fails',
+        title: 'Failing county ozone / fine-particle (PM2.5) standards',
         unit: '/ 2',
         ...SOURCES.greenbook,
         value: nonattain,
