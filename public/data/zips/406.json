@@ -1,1 +1,1 @@
-{"40601":["21073",25,null,6.2,2.5,2,2.86,44.8,[53,1,100],[15,1,65],[21,1,60],[25,0,100]]}
+{"40601":["21073",25,null,6.2,2.5,2,2.86,44.8,[53,1,100],[15,1,65],[21,1,60],[25,0,100],{"wfs":54.12,"display":54.0,"band":"Mixed","theme":"Flickering","inputs":{"B":2.5,"f":0.0,"c":898.08,"h":null,"b":6.17,"n":null},"sub_scores":{"B":49.93,"f":100.0,"c":46.3,"h":null,"b":47.84,"n":null},"categories":{"water":70.66,"energy":46.3,"community":47.84},"partial":{"water":false,"energy":true,"community":true},"limiting":"energy","red_flags":[],"reasons":["c","b"]}]}

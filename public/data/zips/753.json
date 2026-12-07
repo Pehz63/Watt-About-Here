@@ -1,1 +1,1 @@
-{"75390":["48113",4,null,6.0,1.85,1,2.21,97.3,[55,2,100],[19,1,65],[47,2,60],[96,0,100]]}
+{"75390":["48113",4,null,6.0,1.85,1,2.21,97.3,[55,2,100],[19,1,65],[47,2,60],[96,0,100],{"wfs":60.02,"display":60.0,"band":"Mixed","theme":"Flickering","inputs":{"B":1.85,"f":0.055,"c":733.86,"h":null,"b":6.02,"n":null},"sub_scores":{"B":63.0,"f":78.0,"c":58.93,"h":null,"b":49.72,"n":null},"categories":{"water":70.1,"energy":58.93,"community":49.72},"partial":{"water":false,"energy":true,"community":true},"limiting":"community","red_flags":[],"reasons":["b","c"]}]}

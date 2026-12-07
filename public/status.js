@@ -1,12 +1,44 @@
 function createStatus(data) {
+  const section = document.getElementById("status");
+  console.log(data);
   if(data == null) {
-    document.selectElementById("status").textContext = "Error"; // TODO
+    // section.textContent = "Error"; // TODO
+    return;
   }
   if(data.blurb) {
-    document.selectElementById("status").textContext = data.blurb;
+    section.textContent = data.blurb;
+    return; 
   }
   const status_out = document.querySelector("#status ul");
   status_out.innerHTML = "";
+  if(data.wfs) {
+    const value = document.createElement("h2");
+    value.textContent = data.wfs.wfs;
+    const title = document.createElement("p");
+    title.textContent = "Watt Fit Score (WFS)"
+    const blurb = document.createElement("p");
+    blurb.textContent = data.wfs.band;
+    const elm = document.createElement("li");
+    elm.appendChild(title);
+    elm.appendChild(value);
+    //elm.appendChild(blurb);
+    status_out.appendChild(elm);
+  }
+  for(const lens of data.lenses) {
+    console.log(lens.blurb);
+    if(lens.available == false) continue;
+    const value = document.createElement("h2");
+    value.textContent = lens.bandLabel;
+    const title = document.createElement("p");
+    title.textContent = lens.title + " risk: " + lens.question;
+    const blurb = document.createElement("p");
+    blurb.textContent = lens.blurb;
+    const elm = document.createElement("li");
+    elm.appendChild(title);
+    elm.appendChild(value);
+    elm.appendChild(blurb);
+    status_out.appendChild(elm);
+  }
   for(const k in data.details) {
     const v = data.details[k];
     if(v.value == null) continue;
@@ -31,6 +63,9 @@ function createStatus(data) {
     elm.appendChild(source);
     status_out.appendChild(elm);
   }
+  const note = document.createElement("p");
+  note.textContent = data.note;
+  section.appendChild(note);
 }
 
 let CORE = null;
@@ -74,7 +109,29 @@ async function lookup(zip, base = '/data') {
   const row = shardCache.get(prefix)?.[zip];
   if (!row) return null;
 
-  const [county, egridIdx, cambIdx, burden, bws, bwsCat, bwsFuture, nriZip, ...lensCells] = row;
+  const [
+      county,
+      egridIdx,
+      cambiumIdx,
+      energyBurden,
+      bws,
+      bwsCategory,
+      bwsFuture,
+      nriZip,
+      waterCell,
+      powerCell,
+      airCell,
+      hazardCell,
+      wfs
+  ] = row;
+
+  const lensCells = [
+      waterCell,
+      powerCell,
+      airCell,
+      hazardCell
+  ];
+
   const [drought, nri, nriRating, nercIdx, rate, utilIdx, nonattain, dcSites, dcBuildings, dcSqft,
     dcProjSites, dcProjMw, dcProjWaterMgy, rateIsState] =
     CORE.counties[county] ?? [];
@@ -94,13 +151,12 @@ async function lookup(zip, base = '/data') {
       title: text.title,
       question: text.question,
       available: true,
-      score,                                   // 0-100 relative to the U.S.
-      band,                                    // low | moderate | high | very_high
+      score,
+      band,
       bandLabel: copy.band_labels[band],
       blurb: text.blurb[band],
-      // Only explain "why" when the lens isn't low
       driver: band === 'low' ? null : text.drivers[driverIdx] ?? null,
-      partial: coverage < 100,                 // some inputs were missing for this area
+      partial: coverage < 100,
     };
   });
 
@@ -110,14 +166,14 @@ async function lookup(zip, base = '/data') {
     utility: CORE.utilities[utilIdx] ?? null,
     note: copy.note,
     lenses,
-    // Raw numbers for a "show the data" panel. Every entry has: title, source, href, scale, plus its value field(s).
+    wfs,
     details: {
       waterStressScore: {
         title: 'Baseline water stress',
         unit: '/ 5',
         ...SOURCES.aqueduct,
         value: bws,
-        category: bwsCat,                      // -1 = arid & low water use (score is blank), 0-4 = low to extremely high
+        category: bwsCategory,
         scale: 'river basin',
       },
       severeDroughtSharePct10y: {
@@ -139,7 +195,7 @@ async function lookup(zip, base = '/data') {
         title: 'Income spent on energy',
         unit: '%',
         ...SOURCES.lead,
-        value: burden,
+        value: energyBurden,
         scale: 'ZIP (from census tracts)',
       },
       waterStress2030Score: {
@@ -160,7 +216,7 @@ async function lookup(zip, base = '/data') {
         title: 'Projected 2030 marginal grid carbon intensity',
         unit: 'lb CO\u2082e per MWh',
         ...SOURCES.cambium,
-        value: CORE.cambium[cambIdx]?.[2] ?? null,
+        value: CORE.cambium[cambiumIdx]?.[2] ?? null,
         scale: 'regional marginal',
       },
       gridAvgLbCo2PerMwh: {
@@ -177,7 +233,6 @@ async function lookup(zip, base = '/data') {
         value: nonattain,
         scale: 'county',
       },
-      // ZIP-level (tract-derived) when available, otherwise the county value
       nriScore: {
         title: 'National natural hazard risk',
         unit:
@@ -188,7 +243,7 @@ async function lookup(zip, base = '/data') {
           null,
         ...SOURCES.nri,
         value: nriZip != null ? nriZip : nri,
-        rating: nriRating,                     // county-level rating label
+        rating: nriRating,
         scale: nriZip != null ? 'ZIP (from census tracts); county rating shown' : 'county',
       },
     },
