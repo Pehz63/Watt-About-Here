@@ -1,12 +1,253 @@
 * {
   box-sizing: border-box;
 }
+/* The shape is the same in every style. Only colors change. */
 :root {
+  --radius-card: 1rem;
+  --radius-tile: .75rem;
+  --radius-ctl: 1rem;
+  --shadow-card: none;
+  --shadow-tile: none;
+}
+/* Themes. A style (basic, editorial, survey, control) in light or dark. Everything else reads these variables. */
+html[data-style="editorial"] {
+  --brand: #2b2f6b;
+  --accent: #2b2f6b;
+  --ring: #f3eee3;
+  --page: #f3eee3;
+  --card: #fbf8f1;
+  --ink: #1d1a16;
+  --muted: #5b5448;
+  --line: #d9d1bf;
+  --line-strong: #b5ab94;
+  --hover: #e8e0cf;
+  --row-hover: #f0e9d9;
+  --good: #1f6b2e;
+  --fair: #835400;
+  --poor: #a52a22;
+  --star-off: #d5ccb8;
+  --radar-fill: rgba(43, 47, 107, .1);
+  --radar-stroke: #6a6d9a;
+  --bar-bg: #1d1a16;
+  --bar-ink: #f3eee3;
+  --bar-btn-bg: #f3eee3;
+  --bar-btn-ink: #1d1a16;
+  --bar-btn-hover: #ffffff;
+  --bar-input-bg: #fbf8f1;
+  --bar-input-ink: #1d1a16;
+  --bar-input-border: #f3eee3;
+  --chip-on-bg: #f3eee3;
+  --chip-on-ink: #1d1a16;
+}
+html[data-style="editorial"][data-mode="dark"] {
+  --brand: #aab0ff;
+  --accent: #aab0ff;
+  --ring: #efe8d8;
+  --page: #17140f;
+  --card: #1f1b15;
+  --ink: #efe8d8;
+  --muted: #a89f8c;
+  --line: #3a3328;
+  --line-strong: #5a5040;
+  --hover: #2b261d;
+  --row-hover: #241f18;
+  --good: #6fcf85;
+  --fair: #f0b84a;
+  --poor: #ff8f84;
+  --star-off: #403829;
+  --radar-fill: rgba(170, 176, 255, .12);
+  --radar-stroke: #8a90d0;
+  --bar-bg: #0e0c09;
+  --bar-ink: #efe8d8;
+  --bar-btn-bg: #efe8d8;
+  --bar-btn-ink: #17140f;
+  --bar-btn-hover: #ffffff;
+  --bar-input-bg: #17140f;
+  --bar-input-ink: #efe8d8;
+  --bar-input-border: #5a5040;
+  --chip-on-bg: #efe8d8;
+  --chip-on-ink: #17140f;
+}
+html[data-style="basic"] {
+  --brand: #0b0b0b;
+  --accent: #0b0b0b;
+  --ring: #0b0b0b;
+  --page: #ffffff;
+  --card: #ffffff;
+  --ink: #000000;
+  --muted: #52514e;
+  --line: #e1e0d9;
+  --line-strong: #c3c2b7;
+  --hover: #f0efec;
+  --row-hover: #f7f6f3;
   --good: #1b7a2f;
   --fair: #8a5a00;
   --poor: #b3261e;
+  --star-off: #d6d5cf;
+  --radar-fill: rgba(82, 81, 78, .1);
+  --radar-stroke: #898781;
+  --bar-bg: #ffffff;
+  --bar-ink: #000000;
+  --bar-btn-bg: #000000;
+  --bar-btn-ink: #ffffff;
+  --bar-btn-hover: #333333;
+  --bar-input-bg: #ffffff;
+  --bar-input-ink: #000000;
+  --bar-input-border: #000000;
+  --chip-on-bg: #000000;
+  --chip-on-ink: #ffffff;
+}
+html[data-style="basic"][data-mode="dark"] {
+  --brand: #ffffff;
+  --accent: #ffffff;
+  --ring: #ffffff;
+  --page: #000000;
+  --card: #000000;
+  --ink: #ffffff;
+  --muted: #b5b5b5;
+  --line: #333333;
+  --line-strong: #666666;
+  --hover: #222222;
+  --row-hover: #141414;
+  --good: #6fcf85;
+  --fair: #f0b84a;
+  --poor: #ff8f84;
+  --star-off: #444444;
+  --radar-fill: rgba(255, 255, 255, .12);
+  --radar-stroke: #aaaaaa;
+  --bar-bg: #000000;
+  --bar-ink: #ffffff;
+  --bar-btn-bg: #ffffff;
+  --bar-btn-ink: #000000;
+  --bar-btn-hover: #dddddd;
+  --bar-input-bg: #000000;
+  --bar-input-ink: #ffffff;
+  --bar-input-border: #ffffff;
+  --chip-on-bg: #ffffff;
+  --chip-on-ink: #000000;
+}
+html[data-style="survey"] {
+  --brand: #34506b;
+  --accent: #34506b;
+  --ring: #f4f1e8;
+  --page: #e9e6dc;
+  --card: #f7f5ee;
+  --ink: #26241f;
+  --muted: #57544a;
+  --line: #d2cebf;
+  --line-strong: #aaa592;
+  --hover: #dedbcc;
+  --row-hover: #efece1;
+  --good: #1f6b2e;
+  --fair: #835400;
+  --poor: #a52a22;
+  --star-off: #cfcabb;
+  --radar-fill: rgba(52, 80, 107, .1);
+  --radar-stroke: #6c8398;
+  --bar-bg: #3b352b;
+  --bar-ink: #f4f1e8;
+  --bar-btn-bg: #e6dfcc;
+  --bar-btn-ink: #3b352b;
+  --bar-btn-hover: #ffffff;
+  --bar-input-bg: #f7f5ee;
+  --bar-input-ink: #26241f;
+  --bar-input-border: #e6dfcc;
+  --chip-on-bg: #e6dfcc;
+  --chip-on-ink: #3b352b;
+}
+html[data-style="survey"][data-mode="dark"] {
+  --brand: #8fb2d1;
+  --accent: #8fb2d1;
+  --ring: #e9e6da;
+  --page: #1b1a16;
+  --card: #24221d;
+  --ink: #e9e6da;
+  --muted: #a6a293;
+  --line: #3a372e;
+  --line-strong: #5a5647;
+  --hover: #2e2b24;
+  --row-hover: #292720;
+  --good: #6fcf85;
+  --fair: #f0b84a;
+  --poor: #ff8f84;
+  --star-off: #3b382e;
+  --radar-fill: rgba(143, 178, 209, .14);
+  --radar-stroke: #7d9bb5;
+  --bar-bg: #121109;
+  --bar-ink: #e9e6da;
+  --bar-btn-bg: #e0d9c3;
+  --bar-btn-ink: #2b261a;
+  --bar-btn-hover: #ffffff;
+  --bar-input-bg: #1b1a16;
+  --bar-input-ink: #e9e6da;
+  --bar-input-border: #5a5647;
+  --chip-on-bg: #e0d9c3;
+  --chip-on-ink: #2b261a;
+}
+:root, html[data-style="control"] {
+  --brand: #3c4bb8;
+  --accent: #3c4bb8;
+  --ring: #aab4ff;
+  --page: #e9eaee;
+  --card: #f8f8fa;
+  --ink: #181a21;
+  --muted: #4f5463;
+  --line: #d0d3dc;
+  --line-strong: #a9aebb;
+  --hover: #dfe1e9;
+  --row-hover: #eff0f4;
+  --good: #1f6b2e;
+  --fair: #835400;
+  --poor: #a52a22;
+  --star-off: #cdd0da;
+  --radar-fill: rgba(60, 75, 184, .1);
+  --radar-stroke: #6b76c4;
+  --bar-bg: #14161c;
+  --bar-ink: #e8e9ee;
+  --bar-btn-bg: #7c8cff;
+  --bar-btn-ink: #0d0f14;
+  --bar-btn-hover: #aab4ff;
+  --bar-input-bg: #f8f8fa;
+  --bar-input-ink: #181a21;
+  --bar-input-border: #454b5b;
+  --chip-on-bg: #7c8cff;
+  --chip-on-ink: #0d0f14;
+}
+html[data-style="control"][data-mode="dark"] {
+  --brand: #9aa6ff;
+  --accent: #9aa6ff;
+  --ring: #aab4ff;
+  --page: #14161c;
+  --card: #1c1f27;
+  --ink: #e8e9ee;
+  --muted: #9a9fb0;
+  --line: #2c303b;
+  --line-strong: #454b5b;
+  --hover: #262a35;
+  --row-hover: #20232d;
+  --good: #6fcf85;
+  --fair: #f0b84a;
+  --poor: #ff8f84;
+  --star-off: #343846;
+  --radar-fill: rgba(154, 166, 255, .14);
+  --radar-stroke: #8591e0;
+  --bar-bg: #0d0f14;
+  --bar-ink: #e8e9ee;
+  --bar-btn-bg: #7c8cff;
+  --bar-btn-ink: #0d0f14;
+  --bar-btn-hover: #aab4ff;
+  --bar-input-bg: #14161c;
+  --bar-input-ink: #e8e9ee;
+  --bar-input-border: #454b5b;
+  --chip-on-bg: #7c8cff;
+  --chip-on-ink: #0d0f14;
+}
+html[data-mode="dark"] {
+  color-scheme: dark;
 }
 body {
+  background-color: var(--page);
+  color: var(--ink);
   font-family: system-ui, sans-serif;
   max-width: 72rem;
   margin: 0 auto;
@@ -30,44 +271,47 @@ h1 {
   justify-content: space-between;
   gap: .5rem 2rem;
   padding: .75rem 0;
-  background-color: white;
+  background-color: var(--bar-bg);
 }
 form {
   display: flex;
   margin: 0;
 }
 input {
+  font-family: inherit;
   font-size: 1.1rem;
   padding: .5rem 1rem;
   width: 12rem;
-  border: 2px solid black;
-  border-radius: 0 1rem 1rem 0;
+  background-color: var(--bar-input-bg);
+  color: var(--bar-input-ink);
+  border: 2px solid var(--bar-input-border);
+  border-radius: 0 var(--radius-ctl) var(--radius-ctl) 0;
 }
 button {
   font-size: 1.1rem;
   padding: .5rem 1rem;
   cursor: pointer;
-  background-color: black;
-  color: white;
+  background-color: var(--bar-btn-bg);
+  color: var(--bar-btn-ink);
   font-weight: 600;
   white-space: nowrap;
-  border: 2px solid black;
-  border-radius: 1rem 0 0 1rem;
+  border: 2px solid var(--bar-btn-bg);
+  border-radius: var(--radius-ctl) 0 0 var(--radius-ctl);
 }
 button.secondary {
   font-size: .85rem;
   font-weight: 400;
   padding: .3rem .5rem;
   background: none;
-  color: #52514e;
+  color: var(--muted);
   border: none;
   border-radius: .25rem;
   text-decoration: underline;
   text-underline-offset: .2em;
 }
 button.secondary:hover {
-  color: black;
-  background-color: #f0efec;
+  color: var(--brand);
+  background-color: var(--hover);
 }
 .toolbar {
   display: flex;
@@ -86,8 +330,8 @@ ul {
   margin: .3rem 0;
 }
 .card {
-  border: 1px solid #e1e0d9;
-  border-radius: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
   padding: .75rem 1.25rem;
   margin-bottom: .5rem;
 }
@@ -103,14 +347,14 @@ ul {
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0 2rem;
-  border-top: 1px solid #e1e0d9;
+  border-top: 1px solid var(--line);
   padding-top: .25rem;
 }
 .score-notes details[open] {
   flex-basis: 100%;
 }
 .verify summary {
-  color: var(--fair);
+  color: var(--accent);
 }
 .verify ul {
   display: grid;
@@ -144,8 +388,8 @@ ul {
     "details details";
   align-items: center;
   column-gap: .75rem;
-  border: 1px solid #e1e0d9;
-  border-radius: .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-tile);
   padding: .5rem .9rem 0;
 }
 #status h4 {
@@ -173,7 +417,7 @@ ul {
   width: auto;
   margin: 0 -.9rem;
   padding: .3rem .9rem;
-  border-radius: 0 0 .75rem .75rem;
+  border-radius: 0 0 var(--radius-tile) var(--radius-tile);
   font-size: .8rem;
 }
 .tile > details[open] {
@@ -190,7 +434,7 @@ ul {
 .headline .score span {
   font-size: 1.1rem;
   font-weight: 400;
-  color: #52514e;
+  color: var(--muted);
 }
 .label {
   font-weight: 600;
@@ -202,7 +446,7 @@ ul {
 .no-score {
   font-size: 1.4rem;
   font-weight: 600;
-  color: #52514e;
+  color: var(--muted);
 }
 figure {
   width: 100%;
@@ -211,7 +455,7 @@ figure {
 }
 figcaption, .meta {
   font-size: .85rem;
-  color: #52514e;
+  color: var(--muted);
 }
 figcaption {
   text-align: center;
@@ -222,16 +466,16 @@ figcaption {
 }
 .radar .grid {
   fill: none;
-  stroke: #e1e0d9;
+  stroke: var(--line);
 }
 .radar .area {
-  fill: rgba(82, 81, 78, .1);
-  stroke: #898781;
+  fill: var(--radar-fill);
+  stroke: var(--radar-stroke);
   stroke-width: 2;
   stroke-linejoin: round;
 }
 .radar .dot {
-  stroke: white;
+  stroke: var(--card);
   stroke-width: 1.5;
 }
 .radar .dot.good {
@@ -248,7 +492,7 @@ figcaption {
 }
 .radar text {
   font-size: 12px;
-  fill: #52514e;
+  fill: var(--muted);
 }
 .radar tspan.word {
   font-size: 13px;
@@ -268,43 +512,12 @@ figcaption {
   font-weight: 600;
   text-align: center;
 }
-.headline.good .score, .headline.good .band, .value.good, .level.good, .stars.good .on {
-  color: var(--good);
-}
-.headline.fair .score, .headline.fair .band, .value.fair, .level.fair, .stars.fair .on {
-  color: var(--fair);
-}
-.headline.poor .score, .headline.poor .band, .value.poor, .level.poor, .stars.poor .on {
-  color: var(--poor);
-}
 .card-head {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: .25rem .75rem;
-}
-.tag {
-  font-size: .75rem;
-  color: #52514e;
-  border: 1px solid #c3c2b7;
-  border-radius: 1rem;
-  padding: 0 .6rem;
-  white-space: nowrap;
-}
-.tag.in {
-  color: #0b0b0b;
-  border-color: #52514e;
-  font-weight: 600;
-}
-.rating {
-  display: inline-flex;
-  align-items: center;
-  gap: .6rem;
-}
-.level {
-  font-weight: 700;
-  white-space: nowrap;
 }
 .red-flag {
   color: var(--poor);
@@ -329,10 +542,10 @@ figcaption {
   white-space: nowrap;
 }
 .stars .off {
-  color: #d6d5cf;
+  color: var(--star-off);
 }
 .no-rating {
-  color: #666;
+  color: var(--muted);
   font-style: italic;
 }
 .headline.good .score, .headline.good .band, .value.good, .level.good, .stars.good .on {
@@ -346,15 +559,15 @@ figcaption {
 }
 .tag {
   font-size: .7rem;
-  color: #52514e;
-  border: 1px solid #c3c2b7;
+  color: var(--muted);
+  border: 1px solid var(--line-strong);
   border-radius: 1rem;
   padding: 0 .5rem;
   white-space: nowrap;
 }
 .tag.in {
-  color: #0b0b0b;
-  border-color: #52514e;
+  color: var(--brand);
+  border-color: var(--muted);
   font-weight: 600;
 }
 .rating {
@@ -379,11 +592,11 @@ summary {
   border-radius: .25rem;
 }
 summary:hover {
-  background-color: #f0efec;
+  background-color: var(--hover);
 }
 #dc {
   scroll-margin-top: 5rem;
-  border-top: 1px solid #e1e0d9;
+  border-top: 1px solid var(--line);
   padding-top: .5rem;
 }
 #dc_msg {
@@ -400,7 +613,7 @@ table {
 th, td {
   text-align: left;
   padding: .5rem .5rem;
-  border-bottom: 1px solid #e1e0d9;
+  border-bottom: 1px solid var(--line);
   vertical-align: top;
 }
 th {
@@ -408,7 +621,7 @@ th {
 }
 .dc-table th.rank, .dc-table td.rank {
   width: 3.25rem;
-  color: #52514e;
+  color: var(--muted);
 }
 .dc-table .num {
   text-align: right;
@@ -416,12 +629,12 @@ th {
   font-variant-numeric: tabular-nums;
 }
 .dc-table tbody tr:hover {
-  background-color: #f7f6f3;
+  background-color: var(--row-hover);
 }
 .facility .sub, .unit-note, .direction {
   font-size: .8rem;
   font-weight: 400;
-  color: #52514e;
+  color: var(--muted);
 }
 .unit-note {
   display: block;
@@ -430,7 +643,7 @@ th {
 th button.sort {
   font: inherit;
   font-weight: 700;
-  color: black;
+  color: var(--brand);
   background: none;
   border: none;
   border-radius: .25rem;
@@ -443,16 +656,16 @@ th button.sort {
   margin-right: 0;
 }
 th button.sort:hover {
-  background-color: #f0efec;
+  background-color: var(--hover);
 }
 .arrow {
   font-size: .7rem;
-  color: #52514e;
+  color: var(--muted);
 }
 .table-note {
   margin: .25rem 0 .5rem;
   font-size: .85rem;
-  color: #52514e;
+  color: var(--muted);
 }
 .table-actions {
   margin-top: .25rem;
@@ -469,18 +682,18 @@ th button.sort:hover {
   font-size: .85rem;
 }
 #sections a {
-  color: #52514e;
+  color: var(--muted);
   text-decoration: none;
   padding: .35rem .5rem;
-  border-left: 3px solid #e1e0d9;
+  border-left: 3px solid var(--line);
 }
 #sections a:hover {
-  background-color: #f0efec;
+  background-color: var(--hover);
 }
 #sections a[aria-current] {
-  color: black;
+  color: var(--brand);
   font-weight: 700;
-  border-left-color: black;
+  border-left-color: var(--accent);
 }
 #sections a[hidden] {
   display: none;
@@ -512,8 +725,8 @@ button.float {
   font-weight: 400;
   line-height: 1.25;
   padding: .45rem .5rem;
-  background-color: white;
-  color: #52514e;
+  background-color: var(--card);
+  color: var(--muted);
   border: none;
   border-radius: .25rem;
   text-decoration: underline;
@@ -522,8 +735,8 @@ button.float {
   text-align: right;
 }
 button.float:hover {
-  color: black;
-  background-color: #f0efec;
+  color: var(--brand);
+  background-color: var(--hover);
 }
 button.float[hidden] {
   display: none;
@@ -548,8 +761,8 @@ button.float[hidden] {
     justify-content: flex-end;
     align-items: center;
     padding: .4rem .75rem;
-    background-color: white;
-    border-top: 1px solid #e1e0d9;
+    background-color: var(--card);
+    border-top: 1px solid var(--line);
   }
   #floating:not(:has(button:not([hidden]))) {
     display: none;
@@ -567,16 +780,16 @@ button.float[hidden] {
     top: 0;
     left: 0;
     right: 0;
-    border-bottom: 1px solid #e1e0d9;
+    border-bottom: 1px solid var(--line);
     border-radius: 0;
   }
 }
 .unknown {
-  color: #666;
+  color: var(--muted);
   font-style: italic;
 }
 .error {
-  color: #a00;
+  color: var(--poor);
 }
 @media (max-width: 60rem) {
   .score-card {
@@ -603,7 +816,7 @@ button.float[hidden] {
     font-size: 1.4rem;
   }
   #input {
-    position: static;
+    position: relative;
   }
   form {
     width: 100%;
@@ -647,7 +860,7 @@ button.float[hidden] {
   font: inherit;
   font-size: .8rem;
   font-weight: 400;
-  color: #52514e;
+  color: var(--muted);
   background-color: transparent;
   border: none;
   border-radius: .25rem;
@@ -656,17 +869,240 @@ button.float[hidden] {
   text-decoration: underline dotted;
 }
 .unit-select:hover {
-  background-color: #f0efec;
+  background-color: var(--hover);
 }
 
 .sort-extra {
   font-size: .8rem;
   font-weight: 400;
-  color: #52514e;
+  color: var(--muted);
 }
 th button.sort.small {
   font-size: .8rem;
   font-weight: 400;
   padding: .15rem .3rem;
   margin: 0 0 0 -.3rem;
+}
+
+/* Design language */
+#input h1 {
+  color: var(--bar-ink);
+  margin-right: auto;
+}
+/* The basic style keeps the page color in the header, so a rule separates it from the content. */
+html[data-style="basic"] #input {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(var(--line-strong), var(--line-strong)) 1 / 0 0 1px 0 / 0 100vmax 0 100vmax;
+}
+#input {
+  justify-content: flex-start;
+  /* The bar runs edge to edge, past the page column. */
+  box-shadow: 0 0 0 100vmax var(--bar-bg);
+  clip-path: inset(0 -100vmax);
+  margin-bottom: 1rem;
+}
+#input form button:hover {
+  background-color: var(--bar-btn-hover);
+  border-color: var(--bar-btn-hover);
+}
+#input :focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+.theme {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+/* Slide switches. The knob shows the current state with a symbol and sits on the right when the setting is on. */
+.theme button.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  padding: 0;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--bar-ink);
+  background: none;
+  border: none;
+  border-radius: 1rem;
+}
+.switch .track {
+  position: relative;
+  width: 3.1rem;
+  height: 1.7rem;
+  border: 2px solid var(--bar-ink);
+  border-radius: 1rem;
+  transition: background-color .2s;
+}
+.switch[aria-checked="true"] .track {
+  background-color: var(--chip-on-bg);
+  border-color: var(--chip-on-bg);
+}
+.switch .knob {
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  width: 1.3rem;
+  height: 1.3rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--bar-bg);
+  background-color: var(--bar-ink);
+  transform: translateY(-50%);
+  transition: left .2s, background-color .2s;
+}
+.switch[aria-checked="true"] .knob {
+  left: calc(100% - 1.3rem - 2px);
+  color: var(--chip-on-bg);
+  background-color: var(--chip-on-ink);
+}
+.switch svg {
+  width: .95rem;
+  height: .95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.in-bar .switch .text {
+  display: none;
+}
+.style-pick {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--bar-ink);
+}
+.style-pick select {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--bar-ink);
+  background-color: transparent;
+  border: 2px solid var(--bar-ink);
+  border-radius: .5rem;
+  padding: .2rem .4rem;
+  cursor: pointer;
+}
+.style-pick option {
+  background-color: var(--card);
+  color: var(--ink);
+}
+.in-rail {
+  display: none;
+}
+/* Wide screens: the switches move to the bottom of the left margin and leave the header to the title and lookup. */
+@media (min-width: 84.01rem) {
+  .in-bar {
+    display: none;
+  }
+  .in-rail {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: .75rem;
+    position: fixed;
+    left: .5rem;
+    bottom: 1rem;
+    width: 7rem;
+    padding-left: .5rem;
+    z-index: 1;
+    /* The margin has the page color, not the header color. */
+    --bar-ink: var(--ink);
+    --bar-bg: var(--page);
+    --chip-on-bg: var(--brand);
+    --chip-on-ink: var(--page);
+  }
+  .in-rail .switch {
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .in-rail .style-pick {
+    flex-direction: column;
+    align-items: stretch;
+    gap: .2rem;
+    width: 100%;
+    font-weight: 400;
+    color: var(--muted);
+  }
+}
+.switch .moon {
+  display: none;
+}
+.switch[aria-checked="true"] .moon {
+  display: block;
+}
+.switch[aria-checked="true"] .sun {
+  display: none;
+}
+.switch .moon {
+  fill: currentColor;
+}
+@media (prefers-reduced-motion: reduce) {
+  .switch .track, .switch .knob {
+    transition: none;
+  }
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+#status h3, #status h4, summary, .label {
+  color: var(--brand);
+}
+.card, .tile {
+  background-color: var(--card);
+}
+.tile {
+  box-shadow: var(--shadow-tile);
+}
+.tag.in {
+  background-color: var(--hover);
+}
+/* The score card is the largest thing on the page, with its band color down the left edge. */
+.score-card {
+  border: 1px solid var(--line);
+  border-left: .6rem solid var(--line-strong);
+  padding: 1.25rem 1.75rem .75rem;
+  margin-bottom: 1rem;
+  box-shadow: var(--shadow-card);
+}
+.score-card:has(.headline.good) {
+  border-left-color: var(--good);
+}
+.score-card:has(.headline.fair) {
+  border-left-color: var(--fair);
+}
+.score-card:has(.headline.poor) {
+  border-left-color: var(--poor);
+}
+.headline .score {
+  font-size: 5.5rem;
+}
+.headline .band {
+  font-size: 1.75rem;
+}
+#jump_top {
+  background-color: var(--card);
+}
+/* The data center shortcut sits in the empty margin on wide screens and needs no backing there. */
+#floating button.float {
+  background-color: transparent;
+}
+@media (max-width: 40rem) {
+  .theme {
+    gap: .6rem;
+  }
+  .score-card {
+    padding: 1rem 1rem .5rem 1.1rem;
+    border-left-width: .5rem;
+  }
+  .headline .score {
+    font-size: 4rem;
+  }
 }
