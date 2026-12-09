@@ -10,35 +10,264 @@ function haversineMiles(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.asin(Math.sqrt(a));
 }
 
-const FIELD_SQFT = 57600;
-function fieldsText(sqft) {
-  if (!sqft) return null;
-  const n = sqft / FIELD_SQFT;
-  if (n < 0.1) return "< 0.1";
-  if (n < 10) return n.toFixed(1);
-  return Math.round(n).toLocaleString("en-US");
+// Compass direction from the ZIP point to a facility, in eight steps.
+function compass(lat1, lon1, lat2, lon2) {
+  const rad = Math.PI / 180, dLon = (lon2 - lon1) * rad;
+  const y = Math.sin(dLon) * Math.cos(lat2 * rad);
+  const x = Math.cos(lat1 * rad) * Math.sin(lat2 * rad) -
+            Math.sin(lat1 * rad) * Math.cos(lat2 * rad) * Math.cos(dLon);
+  const degrees = (Math.atan2(y, x) / rad + 360) % 360;
+  return ["N", "NE", "E", "SE", "S", "SW", "W", "NW"][Math.round(degrees / 45) % 8];
 }
 
-function cell(tr, value) {
-  const td = document.createElement("td");
-  if (value === null || value === undefined || value === "") {
-    td.textContent = "unknown";
-    td.className = "unknown";
-  } else {
-    td.textContent = value;
+const FIELD_SQFT = 57600;
+const SIZE_UNITS = {
+  fields: {
+    label: "football fields",
+    format: function (sqft) {
+      const n = sqft / FIELD_SQFT;
+      if (n < 0.1) return "< 0.1";
+      return n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString("en-US");
+    },
+  },
+  sqft: { label: "square feet", format: function (sqft) { return Math.round(sqft).toLocaleString("en-US"); } },
+  sqm: { label: "square meters", format: function (sqft) { return Math.round(sqft * 0.09290304).toLocaleString("en-US"); } },
+  acres: {
+    label: "acres",
+    format: function (sqft) {
+      const acres = sqft / 43560;
+      return acres < 10 ? acres.toFixed(2) : Math.round(acres).toLocaleString("en-US");
+    },
+  },
+};
+const DISTANCE_UNITS = {
+  mi: { label: "miles", short: "mi", factor: 1 },
+  km: { label: "kilometers", short: "km", factor: 1.609344 },
+};
+
+function loadChoice(key, options, fallback) {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved in options ? saved : fallback;
+  } catch (e) {
+    return fallback;
   }
-  tr.appendChild(td);
+}
+
+function saveChoice(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) { /* choices are only a convenience */ }
+}
+
+const POOL = 50;
+const PAGE = 10;
+const view = {
+  zip: "",
+  rows: [],
+  within: 0,
+  sortKey: "distance",
+  sortDir: 1,
+  shown: PAGE,
+  sizeUnit: loadChoice("wah_size_unit", SIZE_UNITS, "fields"),
+  distUnit: loadChoice("wah_distance_unit", DISTANCE_UNITS, "mi"),
+};
+
+function make(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function place(f) {
+  return [f.county, f.state].filter(Boolean).join(", ");
+}
+
+function sortedRows() {
+  const key = view.sortKey, dir = view.sortDir;
+  function value(row) {
+    if (key === "size") return row.f.sqft || null;
+    if (key === "name") return (row.f.name || "").toLowerCase() || null;
+    if (key === "operator") return (row.f.operator || "").toLowerCase() || null;
+    if (key === "county") return place(row.f).toLowerCase() || null;
+    return row.miles;
+  }
+  return view.rows.slice().sort(function (a, b) {
+    const x = value(a), y = value(b);
+    // Rows with no value for the sorted column always come last.
+    if (x === null && y === null) return a.miles - b.miles;
+    if (x === null) return 1;
+    if (y === null) return -1;
+    const order = typeof x === "string" ? x.localeCompare(y) : x - y;
+    return order ? order * dir : a.miles - b.miles;
+  });
+}
+
+const SORT_NOTES = {
+  distance: ["closest first", "farthest first"],
+  size: ["smallest first", "largest first"],
+  name: ["A to Z", "Z to A"],
+  operator: ["A to Z", "Z to A"],
+  county: ["A to Z", "Z to A"],
+};
+
+const SORT_LABELS = { distance: "distance", size: "size", name: "facility name", operator: "operator", county: "county" };
+
+function sortBy(key) {
+  if (view.sortKey === key) {
+    view.sortDir = -view.sortDir;
+  } else {
+    view.sortKey = key;
+    // Size starts with the largest, the other columns with the smallest.
+    view.sortDir = key === "size" ? -1 : 1;
+  }
+  renderTable();
+}
+
+function sortHeader(key, label, className, unit, focusId) {
+  const active = view.sortKey === key;
+  const th = make("th", className);
+  th.scope = "col";
+  th.setAttribute("aria-sort", active ? (view.sortDir === 1 ? "ascending" : "descending") : "none");
+  const button = make("button", "sort");
+  button.type = "button";
+  button.dataset.focus = focusId || "sort-" + key;
+  button.append(label + " ", make("span", "arrow", active ? (view.sortDir === 1 ? "▲" : "▼") : "↕"));
+  button.addEventListener("click", function () { sortBy(key); });
+  th.appendChild(button);
+  if (unit) th.appendChild(unit);
+  return th;
+}
+
+// The unit label under a column heading. Choosing another unit redraws the table.
+function unitSelect(name, options, current, onChange, focusId) {
+  const select = make("select", "unit-select");
+  select.dataset.focus = focusId;
+  select.setAttribute("aria-label", name + " unit");
+  Object.keys(options).forEach(function (key) {
+    const option = make("option", "", options[key].label);
+    option.value = key;
+    option.selected = key === current;
+    select.appendChild(option);
+  });
+  select.addEventListener("change", function () { onChange(select.value); });
+  return select;
+}
+
+function facilityCell(row) {
+  const td = make("td", "facility");
+  td.appendChild(row.f.name ? make("strong", "", row.f.name) : make("strong", "unknown", "Unnamed facility"));
+  const detail = [row.f.operator, place(row.f)].filter(Boolean).join(" · ");
+  if (detail) td.appendChild(make("div", "sub", detail));
+  return td;
+}
+
+// Facility heading. A second line holds sort buttons for the operator and county shown under each name.
+function facilityHeader() {
+  const th = sortHeader("name", "Facility name", "", "");
+  const extra = make("div", "sort-extra");
+  [["operator", "Operator"], ["county", "County"]].forEach(function (pair, i) {
+    if (i) extra.append(" · ");
+    const active = view.sortKey === pair[0];
+    const button = make("button", "sort small", pair[1] + " ");
+    button.append(make("span", "arrow", active ? (view.sortDir === 1 ? "▲" : "▼") : "↕"));
+    button.type = "button";
+    button.dataset.focus = "sort-" + pair[0];
+    button.addEventListener("click", function () { sortBy(pair[0]); });
+    extra.appendChild(button);
+  });
+  th.appendChild(extra);
+  return th;
+}
+
+function renderSummary() {
+  const unit = DISTANCE_UNITS[view.distUnit];
+  const nearest = view.rows[0].miles * unit.factor;
+  document.getElementById("dc_msg").textContent =
+    view.within + (view.within === 1 ? " data center" : " data centers") +
+    " within 10 miles of " + view.zip + ". Nearest: " + nearest.toFixed(1) + " " + unit.label + ".";
+}
+
+function renderTable() {
+  const out = document.getElementById("dc_out");
+  const focused = document.activeElement && document.activeElement.dataset.focus;
+  out.textContent = "";
+  renderSummary();
+
+  const rows = sortedRows();
+  const visible = rows.slice(0, view.shown);
+  const notes = SORT_NOTES[view.sortKey];
+  out.appendChild(make("p", "table-note",
+    "Showing " + visible.length + " of the " + rows.length + " nearest data centers, sorted by " +
+    SORT_LABELS[view.sortKey] + ", " + notes[view.sortDir === 1 ? 0 : 1] + "."));
+
+  const table = make("table", "dc-table");
+  const head = table.createTHead().insertRow();
+  head.appendChild(sortHeader("distance", "#", "rank", "", "sort-rank"));
+  head.appendChild(facilityHeader());
+  head.appendChild(sortHeader("size", "Size", "num", unitSelect("Size", SIZE_UNITS, view.sizeUnit, function (value) {
+    view.sizeUnit = value;
+    saveChoice("wah_size_unit", value);
+    renderTable();
+  }, "size-unit")));
+  head.appendChild(sortHeader("distance", "Distance", "num", unitSelect("Distance", DISTANCE_UNITS, view.distUnit, function (value) {
+    view.distUnit = value;
+    saveChoice("wah_distance_unit", value);
+    renderTable();
+  }, "distance-unit")));
+
+  const body = table.createTBody();
+  const size = SIZE_UNITS[view.sizeUnit], distance = DISTANCE_UNITS[view.distUnit];
+  visible.forEach(function (row) {
+    const tr = body.insertRow();
+    tr.appendChild(make("td", "rank", String(row.rank)));
+    tr.appendChild(facilityCell(row));
+    const sizeCell = make("td", "num");
+    if (row.f.sqft) {
+      sizeCell.textContent = size.format(row.f.sqft);
+      sizeCell.title = row.f.sqft.toLocaleString("en-US") + " sq ft";
+    } else {
+      sizeCell.className = "num unknown";
+      sizeCell.textContent = "unknown";
+    }
+    tr.appendChild(sizeCell);
+    const distanceCell = make("td", "num", (row.miles * distance.factor).toFixed(1) + " " + distance.short + " ");
+    distanceCell.appendChild(make("span", "direction", row.direction));
+    tr.appendChild(distanceCell);
+  });
+  out.appendChild(table);
+
+  const actions = make("div", "table-actions");
+  if (view.shown < rows.length) {
+    const more = make("button", "secondary", "Show " + Math.min(PAGE, rows.length - view.shown) + " more");
+    more.type = "button";
+    more.dataset.focus = "more";
+    more.addEventListener("click", function () { view.shown += PAGE; renderTable(); });
+    actions.appendChild(more);
+  }
+  if (view.shown > PAGE) {
+    const fewer = make("button", "secondary", "Show fewer");
+    fewer.type = "button";
+    fewer.dataset.focus = "fewer";
+    fewer.addEventListener("click", function () { view.shown = PAGE; renderTable(); });
+    actions.appendChild(fewer);
+  }
+  out.appendChild(actions);
+
+  // Redrawing replaces the clicked control, so give focus back to its replacement.
+  if (focused) {
+    const again = out.querySelector('[data-focus="' + focused + '"]');
+    if (again) again.focus();
+  }
 }
 
 function dc(zip) {
   const dc_msg = document.getElementById("dc_msg");
   const dc_out = document.getElementById("dc_out");
-  const dc_container = document.createElement("div");
+  const dc_list = document.getElementById("dc_list");
   document.getElementById("dc_attr").textContent =
     window.DATA.attribution.facilities +
     " " +
     window.DATA.attribution.zip;
-  const dc_list = document.getElementById("dc_list");
   dc_out.textContent = "";
   dc_msg.className = "";
   dc_list.hidden = true;
@@ -57,34 +286,18 @@ function dc(zip) {
     return;
   }
   const all = window.DATA.facilities.map(function (f) {
-    return { f: f, miles: haversineMiles(pt[0], pt[1], f.lat, f.lon) };
+    return { f: f, miles: haversineMiles(pt[0], pt[1], f.lat, f.lon), direction: compass(pt[0], pt[1], f.lat, f.lon) };
   }).sort(function (a, b) { return a.miles - b.miles; });
-  const ranked = all.slice(0, 10);
-  const within = all.filter(function (r) { return r.miles <= 10; }).length;
 
-  dc_msg.textContent = within + (within === 1 ? " data center" : " data centers") +
-    " within 10 miles of " + zip + ". Nearest: " + ranked[0].miles.toFixed(1) + " miles.";
+  view.zip = zip;
+  view.within = all.filter(function (r) { return r.miles <= 10; }).length;
+  view.rows = all.slice(0, POOL).map(function (r, i) { r.rank = i + 1; return r; });
+  view.sortKey = "distance";
+  view.sortDir = 1;
+  view.shown = PAGE;
   dc_list.hidden = false;
-  document.getElementById("jump_dc").textContent = within
-    ? "↓ " + within + (within === 1 ? " data center" : " data centers")
+  document.getElementById("jump_dc").textContent = view.within
+    ? "↓ " + view.within + (view.within === 1 ? " data center" : " data centers")
     : "↓ Nearest data centers";
-  const table = document.createElement("table");
-  const head = table.insertRow();
-  ["#", "Data center name", "Operator", "County, State", "Size (football fields)", "Distance (miles)"].forEach(function (h) {
-    const th = document.createElement("th"); th.textContent = h; head.appendChild(th);
-  });
-  ranked.forEach(function (r, i) {
-    const tr = table.insertRow();
-    cell(tr, i + 1);
-    cell(tr, r.f.name);
-    cell(tr, r.f.operator);
-    const place = [r.f.county, r.f.state].filter(Boolean).join(", ");
-    cell(tr, place || null);
-    cell(tr, fieldsText(r.f.sqft));
-    if (r.f.sqft) tr.cells[tr.cells.length - 1].title = r.f.sqft.toLocaleString("en-US") + " sq ft";
-    cell(tr, r.miles.toFixed(1));
-  });
-  dc_container.setAttribute("id", "dc_container");
-  dc_container.appendChild(table);
-  dc_out.appendChild(dc_container);
+  renderTable();
 }
