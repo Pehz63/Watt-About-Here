@@ -8,8 +8,6 @@
 </head>
 <body>
 
-  <section id="pad"></section>
-
   <section id="input">
     <h1>Watt About Here</h1>
     <form id="form">
@@ -25,20 +23,35 @@
     </form>
   </section>
 
+  <nav id="sections" aria-label="On this page">
+    <a href="#score">Watt Fit Score</a>
+    <a href="#metrics">Local Metrics</a>
+    <a href="#dc">Nearest Data Centers</a>
+  </nav>
+
   <section id="status">
     <div id="status_out" aria-live="polite"></div>
   </section>
 
   <section id="dc">
-    <div><p id="dc_msg" role="status"></p></div>
-    <div id="dc_out"></div>
-    <div><p id="dc_attr"></p></div>
+    <p id="dc_msg" role="status"></p>
+    <details id="dc_list" open>
+      <summary>Nearest data centers</summary>
+      <div id="dc_out"></div>
+    </details>
+    <p id="dc_attr" class="meta"></p>
   </section>
+
+  <button type="button" id="jump_top" class="float" aria-label="Back to top" hidden>↑ Top</button>
+  <nav id="floating" aria-label="Page shortcuts">
+    <button type="button" id="jump_dc" class="float" hidden>↓ Data centers</button>
+  </nav>
 
   <script src="./public/status.js"></script>
   <script src="./public/dc.js"></script>
   <script src="./public/metrics.js"></script>
   <script src="./public/render.js"></script>
+  <script src="./public/floating.js"></script>
   <script defer>
     function submit(e, value) {
       e.preventDefault();

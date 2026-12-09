@@ -89,7 +89,7 @@ function radarChart(data) {
   });
   const summary = axes.map((a) => `${INPUT_NAMES[a.key]} ${a.level ? LEVELS[a.level].word : a.missing}`).join(', ');
   const svg = svgEl('svg', {
-    viewBox: '0 0 340 270', class: 'radar', role: 'img',
+    viewBox: '0 12 340 246', class: 'radar', role: 'img',
     'aria-label': `How favorable local conditions are: ${summary}`,
   });
 
@@ -164,68 +164,61 @@ function scorePanel(data) {
   for (const key of wfs.red_flags) {
     facts.append(el('p', { class: 'red-flag' }, `⚠ Red flag: the ${SCORE_CATEGORIES[key].name.toLowerCase()} score is below 30 out of 100.`));
   }
-  for (const [key, category] of entries) {
+
+  return el('div', { class: 'card score-card', id: 'score' },
+    headline,
+    radarChart(data),
+    facts,
+    el('div', { class: 'score-notes' }, partialNote(wfs), verifyNote()));
+}
+
+// Which score inputs are missing, collapsed to one line.
+function partialNote(wfs) {
+  const lines = [];
+  let count = 0;
+  for (const [key, category] of Object.entries(SCORE_CATEGORIES)) {
     if (wfs.categories[key] == null || !wfs.partial[key]) continue;
     const missing = category.inputs.filter((k) => wfs.sub_scores[k] == null).map((k) => INPUT_NAMES[k]);
-    facts.append(el('p', { class: 'partial' }, `${category.name} score is partial. Not included: ${missing.join(', ')}.`));
+    count += missing.length;
+    lines.push(el('p', {}, `${category.name} score is partial. Not included: ${missing.join(', ')}.`));
   }
-
-  return el('div', { class: 'card' },
-    el('div', { class: 'score-row' }, headline, radarChart(data)),
-    facts);
+  if (!lines.length) return null;
+  return el('details', {},
+    el('summary', {}, `Partial score: ${count} measure${count === 1 ? '' : 's'} not included`),
+    ...lines);
 }
 
-function contextPanel(data) {
-  const items = [];
-  const point = window.DATA.zips[data.zip];
-  if (point) {
-    const count = window.DATA.facilities
-      .filter((f) => haversineMiles(point[0], point[1], f.lat, f.lon) <= 10).length;
-    items.push(`${count} data center${count === 1 ? '' : 's'} within 10 miles`);
-  } else {
-    items.push('Data centers within 10 miles: no location for this ZIP');
-  }
-  const air = data.details.ozonePm25NonattainmentPollutants.value;
-  if (air == null) items.push('Air quality designation: no data');
-  else if (air === 0) items.push('Air quality: county meets federal ozone and fine-particle standards');
-  else items.push(`Air quality: county fails ${air} of 2 federal standards (ozone, fine particles)`);
-
-  return el('div', { class: 'card' },
-    el('h3', {}, 'Local context (not part of the score)'),
-    el('ul', {}, ...items.map((text) => el('li', {}, text))));
-}
-
-function verifyPanel() {
-  return el('div', { class: 'card warning' },
-    el('h3', {}, '⚠ Verify these yourself'),
+function verifyNote() {
+  return el('details', { class: 'verify' },
+    el('summary', {}, `⚠ ${VERIFY_ITEMS.length} things to verify yourself`),
     el('p', {}, 'The score does not cover these. Ask about them for any specific proposal.'),
-    el('ul', { class: 'verify' }, ...VERIFY_ITEMS.map((text) => el('li', {}, text))));
+    el('ul', {}, ...VERIFY_ITEMS.map((text) => el('li', {}, text))));
 }
 
-function metricCard(metric) {
+function metricTile(data, metric) {
   const { detail, key, stars } = metric;
   const about = ABOUT[key];
   const hasValue = detail.value != null;
   // Percentile suffixes and percent signs attach to the number.
   const attached = key === 'nriScore' || detail.unit === '%';
   const scored = key in SCORE_INPUTS;
-  return el('li', { class: 'card metric' },
-    el('div', { class: 'card-head' },
-      el('h4', {}, detail.title),
-      el('span', { class: scored ? 'tag in' : 'tag' }, scored ? 'In the score' : 'Not in the score')),
-    el('div', { class: 'reading' },
-      hasValue
-        ? el('p', { class: `value ${levelFor(stars) ?? ''}` }, String(detail.value),
-            el('span', { class: attached ? 'unit attached' : 'unit' }, detail.unit))
-        : el('p', { class: 'no-score' }, 'No data'),
-      hasValue ? starRow(stars) : null),
-    el('p', { class: 'meta' }, `Measured for: ${detail.scale}. Source: `,
-      el('a', { href: detail.href, target: '_blank', rel: 'noopener' }, detail.source)),
+  return el('li', { class: 'tile' },
+    el('h4', {}, SHORT_NAMES[key]),
+    hasValue
+      ? el('p', { class: `value ${levelFor(stars) ?? ''}` }, String(detail.value),
+          el('span', { class: attached ? 'unit attached' : 'unit' }, detail.unit))
+      : el('p', { class: 'no-score' }, 'No data'),
+    hasValue ? starRow(stars) : null,
+    el('span', { class: scored ? 'tag in' : 'tag' }, scored ? 'In the score' : 'Not in the score'),
     el('details', {},
-      el('summary', {}, 'What is this?'),
+      el('summary', {}, 'Details'),
+      el('p', {}, el('strong', {}, detail.title)),
       el('p', {}, about.what),
       el('p', {}, el('strong', {}, 'Why it matters: '), about.why),
-      el('p', {}, el('strong', {}, 'How it differs: '), about.differs)));
+      el('p', {}, el('strong', {}, 'How it differs: '), about.differs),
+      el('p', {}, el('strong', {}, 'Rating: '), RATING_GUIDE[key](data)),
+      el('p', { class: 'meta' }, `Measured for: ${detail.scale}. Source: `,
+        el('a', { href: detail.href, target: '_blank', rel: 'noopener' }, detail.source))));
 }
 
 // Categories are ordered by their worst metric, and metrics within one from fewest to most stars.
@@ -243,24 +236,30 @@ function metricGroups(data) {
 
   return groups.map((group) => el('section', { class: 'group' },
     el('h3', {}, group.title),
-    el('ul', {}, ...group.metrics.map(metricCard))));
+    el('ul', { class: 'tiles' }, ...group.metrics.map((metric) => metricTile(data, metric)))));
+}
+
+// Opens or closes every collapsible section on the page, including the data center list.
+function toggleAllButton(label, open) {
+  const button = el('button', { type: 'button', class: 'secondary' }, label);
+  button.addEventListener('click', () => {
+    document.querySelectorAll('details').forEach((section) => { section.open = open; });
+  });
+  return button;
 }
 
 function createStatus(data) {
   const out = document.getElementById('status_out');
   out.textContent = '';
   if (data == null) {
-    out.append(el('p', { class: 'error' }, 'No local conditions data for this ZIP code.'));
+    out.append(el('p', { class: 'error' }, 'No local conditions data. Enter a 5-digit U.S. ZIP code.'));
     return;
   }
   if (data.wfs) out.append(scorePanel(data));
   out.append(
-    contextPanel(data),
-    verifyPanel(),
-    el('p', { class: 'meta' },
-      'More stars is better. Measures in the score are rated on the score\u2019s own scale. ' +
-      'Projected water stress uses the same scale as current water stress. ' +
-      'The others compare this ZIP with other U.S. ZIP codes.'),
+    el('div', { class: 'toolbar', id: 'metrics' },
+      el('p', { class: 'meta' }, `Local conditions for ${data.zip}. More stars is better.`),
+      el('div', {}, toggleAllButton('Expand all', true), toggleAllButton('Collapse all', false))),
     ...metricGroups(data),
     el('p', { class: 'meta' }, data.note));
 }

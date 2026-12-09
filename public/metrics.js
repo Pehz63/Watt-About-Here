@@ -17,6 +17,45 @@ const GROUPS = [
 // Metrics with no data anywhere yet. They appear only when a ZIP has a value.
 const OPTIONAL_METRICS = new Set(['gridMarginalLbCo2PerMwh', 'reserveHeadroom2030Pct']);
 
+// Tile headings. The full title is shown under "Details".
+const SHORT_NAMES = {
+  waterStressScore: 'Water stress now',
+  waterStress2030Score: 'Water stress in 2030',
+  severeDroughtSharePct10y: 'Severe drought',
+  residentialRateCentsPerKwh: 'Electricity price',
+  gridAvgLbCo2PerMwh: 'Grid carbon',
+  gridMarginalLbCo2PerMwh: 'Marginal grid carbon',
+  reserveHeadroom2030Pct: 'Spare grid capacity in 2030',
+  lowIncomeEnergyBurdenPct: 'Energy burden',
+  ozonePm25NonattainmentPollutants: 'Air standards failed',
+  nriScore: 'Natural hazard risk',
+};
+
+// What counts as Good, Fair, and Poor for each metric.
+// Fixed values are where the score's own scale crosses 65 and 30 out of 100.
+const waterStressGuide = () => 'Good: 1.75 or lower. Fair: up to 3.5. Poor: above 3.5.';
+
+// For metrics ranked against other ZIPs, the cutoffs come from core.json.
+const comparedGuide = (key, unit) => (data) => {
+  const cuts = data.stars?.[key]?.cutoffs;
+  if (!cuts) return 'Ranked against other U.S. ZIP codes.';
+  return `Good: ${cuts[1]} ${unit} or lower. Fair: up to ${cuts[2]}. Poor: above ${cuts[2]}. ` +
+    'About 40% of U.S. ZIP codes are Good and 40% are Poor.';
+};
+
+const RATING_GUIDE = {
+  waterStressScore: waterStressGuide,
+  waterStress2030Score: waterStressGuide,
+  severeDroughtSharePct10y: () => 'Good: 8.75% or less. Fair: up to 17.5%. Poor: above 17.5%.',
+  gridAvgLbCo2PerMwh: () => 'Good: 655 lb or less. Fair: up to 1,110 lb. Poor: above 1,110 lb.',
+  lowIncomeEnergyBurdenPct: () => 'Good: 5.1% or less. Fair: up to 7.6%. Poor: above 7.6%.',
+  residentialRateCentsPerKwh: comparedGuide('residentialRateCentsPerKwh', 'cents'),
+  nriScore: comparedGuide('nriScore', 'percentile'),
+  gridMarginalLbCo2PerMwh: comparedGuide('gridMarginalLbCo2PerMwh', 'lb'),
+  reserveHeadroom2030Pct: () => 'Ranked against other U.S. ZIP codes. More spare capacity is better.',
+  ozonePm25NonattainmentPollutants: () => 'Good: no standards failed. Fair: one failed. Poor: both failed.',
+};
+
 const ABOUT = {
   waterStressScore: {
     what: 'How much of the renewable water in your river basin is already being withdrawn, on a 0 to 5 scale. 5 is the most stressed.',

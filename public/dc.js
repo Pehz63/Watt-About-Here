@@ -38,8 +38,10 @@ function dc(zip) {
     window.DATA.attribution.facilities +
     " " +
     window.DATA.attribution.zip;
+  const dc_list = document.getElementById("dc_list");
   dc_out.textContent = "";
   dc_msg.className = "";
+  dc_list.hidden = true;
   if (!/^\d{5}$/.test(zip)) {
     dc_msg.className = "error";
     dc_msg.textContent = "Enter a 5-digit zip code.";
@@ -54,11 +56,18 @@ function dc(zip) {
       " has no location in the Census ZIP Code Tabulation Area list (some zips, such as PO boxes, are missing).";
     return;
   }
-  const ranked = window.DATA.facilities.map(function (f) {
+  const all = window.DATA.facilities.map(function (f) {
     return { f: f, miles: haversineMiles(pt[0], pt[1], f.lat, f.lon) };
-  }).sort(function (a, b) { return a.miles - b.miles; }).slice(0, 10);
+  }).sort(function (a, b) { return a.miles - b.miles; });
+  const ranked = all.slice(0, 10);
+  const within = all.filter(function (r) { return r.miles <= 10; }).length;
 
-  dc_msg.textContent = "Nearest " + ranked.length + " data centers to " + zip + ":";
+  dc_msg.textContent = within + (within === 1 ? " data center" : " data centers") +
+    " within 10 miles of " + zip + ". Nearest: " + ranked[0].miles.toFixed(1) + " miles.";
+  dc_list.hidden = false;
+  document.getElementById("jump_dc").textContent = within
+    ? "↓ " + within + (within === 1 ? " data center" : " data centers")
+    : "↓ Nearest data centers";
   const table = document.createElement("table");
   const head = table.insertRow();
   ["#", "Data center name", "Operator", "County, State", "Size (football fields)", "Distance (miles)"].forEach(function (h) {
