@@ -1,80 +1,17 @@
-function createStatus(data) {
-  const section = document.getElementById("status");
-  console.log(data);
-  if(data == null) {
-    // section.textContent = "Error"; // TODO
-    return;
-  }
-  if(data.blurb) {
-    section.textContent = data.blurb;
-    return; 
-  }
-  const status_out = document.querySelector("#status ul");
-  status_out.innerHTML = "";
-  if(data.wfs) {
-    const value = document.createElement("h2");
-    value.textContent = data.wfs.wfs;
-    const title = document.createElement("p");
-    title.textContent = "Watt Fit Score (WFS)"
-    const blurb = document.createElement("p");
-    blurb.textContent = data.wfs.band;
-    const elm = document.createElement("li");
-    elm.appendChild(title);
-    elm.appendChild(value);
-    //elm.appendChild(blurb);
-    status_out.appendChild(elm);
-  }
-  for(const lens of data.lenses) {
-    console.log(lens.blurb);
-    if(lens.available == false) continue;
-    const value = document.createElement("h2");
-    value.textContent = lens.bandLabel;
-    const title = document.createElement("p");
-    title.textContent = lens.title + " risk: " + lens.question;
-    const blurb = document.createElement("p");
-    blurb.textContent = lens.blurb;
-    const elm = document.createElement("li");
-    elm.appendChild(title);
-    elm.appendChild(value);
-    elm.appendChild(blurb);
-    status_out.appendChild(elm);
-  }
-  for(const k in data.details) {
-    const v = data.details[k];
-    if(v.value == null) continue;
-    // const scale = document.createElement("p");
-    // scale.textContent = v.scale;
-    const value = document.createElement("h2");
-    value.textContent = v.value;
-    const unit = document.createElement("h2");
-    unit.setAttribute("id", "status_unit");
-    unit.textContent = v.unit;
-    const title = document.createElement("p");
-    title.textContent = v.title;
-    const source = document.createElement("a");
-    source.setAttribute("target", "_blank");
-    source.setAttribute("href", v.href);
-    source.textContent = v.source;
-    const elm = document.createElement("li");
-    // elm.appendChild(scale);
-    elm.appendChild(title);
-    elm.appendChild(value);
-    elm.appendChild(unit);
-    elm.appendChild(source);
-    status_out.appendChild(elm);
-  }
-  const note = document.createElement("p");
-  note.textContent = data.note;
-  section.appendChild(note);
-}
-
 let CORE = null;
 const shardCache = new Map();
 
 async function getJSON(url) {
   const res = await fetch(url);
   if (!res.ok) return null;
-  return res.json();
+  // Some ZIP files contain NaN for missing values, which JSON does not allow.
+  return JSON.parse((await res.text()).replace(/([:\[,]\s*)NaN\b/g, '$1null'));
+}
+
+// 1st, 2nd, 3rd, 4th, chosen from the last digit. Whole numbers ending 11 to 13 take "th".
+function ordinalSuffix(value) {
+  if (Number.isInteger(value) && value % 100 >= 11 && value % 100 <= 13) return 'th';
+  return { 1: 'st', 2: 'nd', 3: 'rd' }[String(value).slice(-1)] ?? 'th';
 }
 
 function bandFor(score, cutoffs) {
@@ -165,6 +102,7 @@ async function lookup(zip, base = '/data') {
     county,
     utility: CORE.utilities[utilIdx] ?? null,
     note: copy.note,
+    stars: CORE.stars,
     lenses,
     wfs,
     details: {
@@ -224,7 +162,9 @@ async function lookup(zip, base = '/data') {
         unit: 'lb CO\u2082e per MWh',
         ...SOURCES.egrid,
         value: CORE.egrid[egridIdx]?.[2] ?? null,
-        scale: `regional average (${CORE.egrid[egridIdx]?.[0] ?? 'n/a'})`,
+        scale: CORE.egrid[egridIdx]
+          ? `grid subregion ${CORE.egrid[egridIdx][0]} (${CORE.egrid[egridIdx][1]})`
+          : 'grid subregion',
       },
       ozonePm25NonattainmentPollutants: {
         title: 'Failing county ozone / fine-particle (PM2.5) standards',
@@ -235,16 +175,11 @@ async function lookup(zip, base = '/data') {
       },
       nriScore: {
         title: 'National natural hazard risk',
-        unit:
-          nriZip != null ?
-          (nriZip < 2 ?
-            'st' :
-            (nriZip < 3 ? 'nd' : 'th') + ' percentile') :
-          null,
+        unit: `${ordinalSuffix(nriZip ?? nri)} percentile`,
         ...SOURCES.nri,
         value: nriZip != null ? nriZip : nri,
         rating: nriRating,
-        scale: nriZip != null ? 'ZIP (from census tracts); county rating shown' : 'county',
+        scale: nriZip != null ? 'ZIP (from census tracts)' : 'county',
       },
     },
   };

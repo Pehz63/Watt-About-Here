@@ -26,7 +26,7 @@
   </section>
 
   <section id="status">
-    <ul id="status_out"></ul>
+    <div id="status_out" aria-live="polite"></div>
   </section>
 
   <section id="dc">
@@ -37,6 +37,8 @@
 
   <script src="./public/status.js"></script>
   <script src="./public/dc.js"></script>
+  <script src="./public/metrics.js"></script>
+  <script src="./public/render.js"></script>
   <script defer>
     function submit(e, value) {
       e.preventDefault();

@@ -1,0 +1,103 @@
+// Page text for each metric. Keys match the `details` keys in status.js.
+
+const GROUPS = [
+  {
+    title: 'Water',
+    metrics: ['waterStressScore', 'waterStress2030Score', 'severeDroughtSharePct10y'],
+  },
+  {
+    title: 'Energy',
+    metrics: ['residentialRateCentsPerKwh', 'gridAvgLbCo2PerMwh',
+              'gridMarginalLbCo2PerMwh', 'reserveHeadroom2030Pct'],
+  },
+  { title: 'Social', metrics: ['lowIncomeEnergyBurdenPct'] },
+  { title: 'Other', metrics: ['ozonePm25NonattainmentPollutants', 'nriScore'] },
+];
+
+// Metrics with no data anywhere yet. They appear only when a ZIP has a value.
+const OPTIONAL_METRICS = new Set(['gridMarginalLbCo2PerMwh', 'reserveHeadroom2030Pct']);
+
+const ABOUT = {
+  waterStressScore: {
+    what: 'How much of the renewable water in your river basin is already being withdrawn, on a 0 to 5 scale. 5 is the most stressed.',
+    why: 'Many data centers use water for cooling. In a stressed basin, a large new user competes with homes, farms, and other businesses.',
+    differs: 'This is long-term demand compared with supply. Drought measures unusually dry conditions, which can happen even where demand is low.',
+  },
+  waterStress2030Score: {
+    what: 'A model estimate of water stress in your river basin around 2030, on the same 0 to 5 scale.',
+    why: 'A data center can operate for decades, so future conditions matter as well as current ones.',
+    differs: 'Baseline water stress describes past conditions. This value is a projection and is less certain.',
+  },
+  severeDroughtSharePct10y: {
+    what: 'The average share of your county in severe drought or worse over the past 10 years.',
+    why: 'During drought, water supplies shrink and cities may restrict use. Cooling demand is often highest in the same hot, dry periods.',
+    differs: 'Drought is about weather. Water stress is about how much of the normal supply people already use.',
+  },
+  residentialRateCentsPerKwh: {
+    what: 'The average price households pay for one kilowatt-hour (kWh) of electricity.',
+    why: 'Large new power users can require new power plants and lines. Households with high rates have less room for added costs.',
+    differs: 'This is the price of electricity. Energy burden is the share of income that energy bills take up.',
+  },
+  gridAvgLbCo2PerMwh: {
+    what: 'The average greenhouse gas released for each megawatt-hour generated in your regional grid, in pounds of carbon dioxide equivalent.',
+    why: 'A data center draws power around the clock. A dirtier grid means more emissions for the same computing.',
+    differs: 'This describes the climate impact of the regional power mix. Air standards describe the air people breathe in your county.',
+  },
+  gridMarginalLbCo2PerMwh: {
+    what: 'The projected 2030 emissions from the power plants that would supply added demand.',
+    why: 'New demand may be met by different plants than the average mix.',
+    differs: 'Average carbon intensity covers all generation. This covers only the added generation.',
+  },
+  reserveHeadroom2030Pct: {
+    what: 'The projected 2030 spare generating capacity in your regional grid beyond its safety target.',
+    why: 'With little spare capacity, a large new user raises the risk of shortages.',
+    differs: 'Price and carbon describe the power used today. This describes whether there will be enough of it.',
+  },
+  lowIncomeEnergyBurdenPct: {
+    what: 'The share of household income spent on home energy bills.',
+    why: 'Where bills already take a large share of income, a rate increase hurts more.',
+    differs: 'Electricity price is the cost per unit. Burden also reflects income, how much energy homes use, and other fuels such as gas.',
+  },
+  ozonePm25NonattainmentPollutants: {
+    what: 'How many of two federal air standards your county fails: ozone (smog) and fine particles (PM2.5).',
+    why: 'Data centers often have diesel or gas backup generators that add to local air pollution.',
+    differs: 'This is about local air and health. Grid carbon intensity is about climate emissions across a whole region.',
+  },
+  nriScore: {
+    what: 'How your area ranks for expected harm from natural hazards such as floods, storms, heat, and wildfire. A higher percentile means more risk.',
+    why: 'Hazards can knock out power and water, and a large facility depends on both.',
+    differs: 'This combines many hazards and how well communities can cope with them. The drought measure above covers dry conditions only.',
+  },
+};
+
+// Radar chart axes and the names of the score inputs, keyed as in `wfs.sub_scores`.
+const INPUT_NAMES = {
+  B: 'baseline water stress',
+  f: 'drought',
+  c: 'grid carbon intensity',
+  h: '2030 reserve margin headroom',
+  b: 'energy burden',
+  n: 'natural hazard risk',
+};
+const RADAR_AXES = [
+  { key: 'B', lines: ['Water stress'] },
+  { key: 'f', lines: ['Drought'] },
+  { key: 'c', lines: ['Grid carbon'] },
+  { key: 'b', lines: ['Energy', 'burden'] },
+];
+const SCORE_CATEGORIES = {
+  water: { name: 'Water', inputs: ['B', 'f'] },
+  energy: { name: 'Energy', inputs: ['c', 'h'] },
+  community: { name: 'Community', inputs: ['b', 'n'] },
+};
+
+const VERIFY_ITEMS = [
+  'On-site generators',
+  'Noise and distance to homes',
+  'Local utility capacity',
+  'Cooling design',
+  'Grid upgrade costs',
+  'Permitting',
+  'Power deals for the project',
+  'Benefits to the community',
+];
