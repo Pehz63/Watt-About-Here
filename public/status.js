@@ -29,9 +29,9 @@ const SOURCES = {
   lead: { source: 'DOE LEAD Tool', href: 'https://www.energy.gov/scep/low-income-energy-affordability-data-lead-tool' },
   nerc: { source: 'NERC Long-Term Reliability Assessment', href: 'https://www.nerc.com/pa/RAPA/ra/Pages/default.aspx' },
   egrid: { source: 'EPA eGRID2023', href: 'https://www.epa.gov/egrid' },
-  cambium: { source: 'NREL Cambium', href: 'https://www.nrel.gov/analysis/cambium.html' },
+  cambium: { source: 'NLR Cambium', href: 'https://www.nlr.gov/analysis/cambium' },
   greenbook: { source: 'EPA Green Book', href: 'https://www.epa.gov/green-book' },
-  nri: { source: 'FEMA National Risk Index', href: 'https://hazards.fema.gov/nri/' },
+  nri: { source: 'FEMA National Risk Index', href: 'https://www.fema.gov/flood-maps/products-tools/national-risk-index' },
 };
 
 async function lookup(zip, base = '/data') {

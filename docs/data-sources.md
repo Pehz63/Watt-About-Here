@@ -94,7 +94,6 @@ Last checked: 2026-12-08.
 - **License:** Not stated.
 - **Vintage:** Version 1.20 (December 2025) is current. The version behind our data is not recorded.
 - **In our data:** `nri_score_zip`, `nri_score`, `nri_rating`.
-- **Note:** The site links to `hazards.fema.gov/nri/`, which now redirects to a different FEMA tool.
 
 ### IM3 Open Source Data Center Atlas
 
@@ -148,7 +147,6 @@ Last checked: 2026-12-08.
 - **Access:** [Overview](https://www.nlr.gov/analysis/cambium), [Scenario Viewer](https://scenarioviewer.nlr.gov/).
 - **License:** Not checked.
 - **In our data:** None. The `cambium` table is empty.
-- **Note:** The link in `status.js` uses the old `nrel.gov` address, which did not resolve.
 
 ## Needed for open work
 
