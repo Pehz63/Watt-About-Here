@@ -43,7 +43,8 @@ Last checked: 2026-12-08.
 - **Access:** [Home](https://droughtmonitor.unl.edu/), [data download](https://droughtmonitor.unl.edu/DmData/DataDownload.aspx).
 - **License:** Not stated on the download page. See the site's permission page.
 - **In our data:** `drought_d2_pct_10y`, 3,195 of 3,211 counties.
-- **Problems:** Every California county and Maricopa County, AZ show 0%. About 9% of ZIPs show 100%. Both need checking. The 10-year window is not recorded.
+- **Problems:** The county values are wrong. 2,187 counties show exactly 0% and 384 show exactly 100%. Spot checks against the source data service contradict both: Fresno County, CA shows 0% here but was 100% in severe drought in August 2021, and Denver County, CO shows 100% here but had none in July 2019 or July 2023. Treat every drought value as unreliable until rebuilt. The 10-year window is not recorded.
+- **County data service:** `https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=06019&startdate=8/1/2021&enddate=8/10/2021&statisticsType=1` returns weekly percent of area as CSV. `aoi` is the county FIPS code, and `statisticsType=1` makes each level include the worse ones.
 
 ### EPA eGRID2023
 

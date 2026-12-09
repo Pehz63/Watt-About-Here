@@ -1,6 +1,11 @@
 * {
   box-sizing: border-box;
 }
+:root {
+  --good: #1b7a2f;
+  --fair: #8a5a00;
+  --poor: #b3261e;
+}
 body {
   position: relative;
   display: grid;
@@ -175,15 +180,23 @@ figcaption {
   stroke: #e1e0d9;
 }
 .radar .area {
-  fill: rgba(42, 120, 214, .18);
-  stroke: #2a78d6;
+  fill: rgba(82, 81, 78, .1);
+  stroke: #898781;
   stroke-width: 2;
   stroke-linejoin: round;
 }
 .radar .dot {
-  fill: #2a78d6;
   stroke: white;
-  stroke-width: 2;
+  stroke-width: 1.5;
+}
+.radar .dot.good {
+  fill: var(--good);
+}
+.radar .dot.fair {
+  fill: var(--fair);
+}
+.radar .dot.poor {
+  fill: var(--poor);
 }
 .radar .hit {
   fill: transparent;
@@ -192,10 +205,61 @@ figcaption {
   font-size: 12px;
   fill: #52514e;
 }
-.radar tspan.score {
+.radar tspan.word {
   font-size: 13px;
   font-weight: 700;
-  fill: #0b0b0b;
+}
+.radar tspan.good {
+  fill: var(--good);
+}
+.radar tspan.fair {
+  fill: var(--fair);
+}
+.radar tspan.poor {
+  fill: var(--poor);
+}
+.chart-title {
+  font-size: .9rem;
+  font-weight: 600;
+  text-align: center;
+}
+.headline.good .score, .headline.good .band, .value.good, .level.good, .stars.good .on {
+  color: var(--good);
+}
+.headline.fair .score, .headline.fair .band, .value.fair, .level.fair, .stars.fair .on {
+  color: var(--fair);
+}
+.headline.poor .score, .headline.poor .band, .value.poor, .level.poor, .stars.poor .on {
+  color: var(--poor);
+}
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .25rem .75rem;
+}
+.tag {
+  font-size: .75rem;
+  color: #52514e;
+  border: 1px solid #c3c2b7;
+  border-radius: 1rem;
+  padding: 0 .6rem;
+  white-space: nowrap;
+}
+.tag.in {
+  color: #0b0b0b;
+  border-color: #52514e;
+  font-weight: 600;
+}
+.rating {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+}
+.level {
+  font-weight: 700;
+  white-space: nowrap;
 }
 .red-flag {
   color: #a52a2a;
@@ -225,9 +289,6 @@ figcaption {
   font-size: 1.6rem;
   letter-spacing: .1rem;
   white-space: nowrap;
-}
-.stars .on {
-  color: #e8a100;
 }
 .stars .off {
   color: #d6d5cf;

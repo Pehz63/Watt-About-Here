@@ -70,6 +70,25 @@ const ABOUT = {
   },
 };
 
+// Metrics that feed the score, mapped to their key in `wfs.sub_scores`.
+const SCORE_INPUTS = {
+  waterStressScore: 'B',
+  severeDroughtSharePct10y: 'f',
+  gridAvgLbCo2PerMwh: 'c',
+  lowIncomeEnergyBurdenPct: 'b',
+};
+
+// Values outside these ranges are data errors and get no rating.
+const VALID_RANGES = {
+  waterStressScore: [0, 5],
+  waterStress2030Score: [0, 5],
+  severeDroughtSharePct10y: [0, 100],
+  lowIncomeEnergyBurdenPct: [0, 100],
+};
+
+// Rating level for each score band.
+const BAND_LEVELS = { Favorable: 'good', Mixed: 'fair', Unfavorable: 'poor', Poor: 'poor' };
+
 // Radar chart axes and the names of the score inputs, keyed as in `wfs.sub_scores`.
 const INPUT_NAMES = {
   B: 'baseline water stress',
@@ -80,10 +99,10 @@ const INPUT_NAMES = {
   n: 'natural hazard risk',
 };
 const RADAR_AXES = [
-  { key: 'B', lines: ['Water stress'] },
-  { key: 'f', lines: ['Drought'] },
-  { key: 'c', lines: ['Grid carbon'] },
-  { key: 'b', lines: ['Energy', 'burden'] },
+  { key: 'B', metric: 'waterStressScore', lines: ['Water stress'] },
+  { key: 'f', metric: 'severeDroughtSharePct10y', lines: ['Drought'] },
+  { key: 'c', metric: 'gridAvgLbCo2PerMwh', lines: ['Grid carbon'] },
+  { key: 'b', metric: 'lowIncomeEnergyBurdenPct', lines: ['Energy', 'burden'] },
 ];
 const SCORE_CATEGORIES = {
   water: { name: 'Water', inputs: ['B', 'f'] },
