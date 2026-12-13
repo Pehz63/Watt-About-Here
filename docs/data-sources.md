@@ -2,7 +2,7 @@
 
 Every dataset the project uses, plans to use, or has discussed. Update this file in the same change that adds, removes, or rebuilds data.
 
-Last checked: 2026-12-08.
+Last checked: 2026-12-08. Data fixes made this day are in [data-fixes.md](data-fixes.md).
 
 **The scripts that build `public/data/` are not in this repository.** The file versions, years, and processing steps behind the site data are therefore unrecorded unless stated below.
 
@@ -11,9 +11,9 @@ Last checked: 2026-12-08.
 | Source | What it gives us | Status | On the page | In the Watt Fit Score |
 |---|---|---|---|---|
 | [WRI Aqueduct 4.0](#wri-aqueduct-40) | Water stress now and 2030 | In use | Yes | Current stress only |
-| [U.S. Drought Monitor](#us-drought-monitor) | Time in severe drought | In use, has errors | Yes | Yes |
+| [U.S. Drought Monitor](#us-drought-monitor) | Time in severe drought | In use | Yes | Yes |
 | [EPA eGRID2023](#epa-egrid2023) | Grid carbon intensity | In use | Yes | Yes |
-| [DOE LEAD](#doe-lead) | Energy burden | In use, has errors | Yes | Yes |
+| [DOE LEAD](#doe-lead) | Energy burden | In use, has known gaps | Yes | Yes |
 | [EIA Form EIA-861](#eia-form-eia-861) | Electricity price | In use | Yes | No |
 | [EPA Green Book](#epa-green-book) | Ozone and fine particle designations | In use | Yes | No |
 | [FEMA National Risk Index](#fema-national-risk-index) | Natural hazard risk | In use | Yes | Planned, not included |
@@ -33,7 +33,7 @@ Last checked: 2026-12-08.
 - **Access:** [Overview](https://www.wri.org/aqueduct), [data page](https://www.wri.org/data/aqueduct-global-maps-40-data), [direct download (ZIP)](https://files.wri.org/aqueduct/aqueduct-4-0-water-risk-data.zip).
 - **License:** Creative Commons Attribution 4.0.
 - **In our data:** `bws_score`, `bws_cat`, `bws_future_score`. 33,388 ZIPs have a baseline value.
-- **Problems:** 128 ZIPs hold the missing-data code -9999, which is scored as real data. The 2030 scenario used is not recorded.
+- **Problems:** The 2030 scenario used is not recorded. Aqueduct writes -9999 for "no data". The 128 ZIPs that held it are now stored as missing, and their scores were rebuilt (`scripts/fix_missing_codes.py`).
 
 ### U.S. Drought Monitor
 
@@ -42,8 +42,9 @@ Last checked: 2026-12-08.
 - **Geography:** County.
 - **Access:** [Home](https://droughtmonitor.unl.edu/), [data download](https://droughtmonitor.unl.edu/DmData/DataDownload.aspx).
 - **License:** Not stated on the download page. See the site's permission page.
-- **In our data:** `drought_d2_pct_10y`, 3,195 of 3,211 counties.
-- **Problems:** The county values are wrong. 2,187 counties show exactly 0% and 384 show exactly 100%. Spot checks against the source data service contradict both: Fresno County, CA shows 0% here but was 100% in severe drought in August 2021, and Denver County, CO shows 100% here but had none in July 2019 or July 2023. Treat every drought value as unreliable until rebuilt. The 10-year window is not recorded.
+- **In our data:** `drought_d2_pct_10y`, 3,195 of 3,211 counties. The 16 without data are Connecticut's 8 old counties (the service now reports Connecticut by planning region) and 8 territory entries (American Samoa, Guam, Northern Mariana Islands, U.S. Virgin Islands).
+- **How the values were rebuilt (2026-12-08):** The earlier values were wrong (2,187 counties at exactly 0% and 384 at exactly 100%, and spot checks against the service contradicted both). `scripts/rebuild_drought.py` now averages the weekly D2-or-worse share of each county over 2016 to 2025, from the county data service below. The original build scripts are missing, so the window the old values used is unknown. Since then 110 counties are at 0% and none at 100%.
+- **Problems:** ZIPs in Connecticut and the territories have no drought value, so their water category uses water stress alone. The ZIP drought value is the value of the ZIP's county, with no weighting across counties.
 - **County data service:** `https://usdmdataservices.unl.edu/api/CountyStatistics/GetDroughtSeverityStatisticsByAreaPercent?aoi=06019&startdate=8/1/2021&enddate=8/10/2021&statisticsType=1` returns weekly percent of area as CSV. `aoi` is the county FIPS code, and `statisticsType=1` makes each level include the worse ones.
 
 ### EPA eGRID2023
@@ -65,7 +66,7 @@ Last checked: 2026-12-08.
 - **License:** Creative Commons Attribution 4.0.
 - **Vintage:** The current release uses 2018 to 2022 American Community Survey data. The release behind our data is not recorded.
 - **In our data:** `energy_burden_pct`, 33,418 ZIPs.
-- **Problems:** 4 ZIPs exceed 100%. The income cutoff that defines "low-income" is not recorded. The page title for this metric does not say "low-income".
+- **Problems:** 4 ZIPs held values above 100% (up to 2e15). They are now stored as missing, and their scores were rebuilt (`scripts/fix_missing_codes.py`). The income cutoff that defines "low-income" is not recorded. The page title for this metric does not say "low-income".
 
 ### EIA Form EIA-861
 
