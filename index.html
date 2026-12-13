@@ -4,13 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Watt About Here</title>
+  <link rel="icon" href="./public/favicon.svg" type="image/svg+xml" />
   <script src="./public/theme.js"></script>
   <link rel="stylesheet" href="./public/style.css" />
 </head>
 <body>
 
   <section id="input">
-    <h1>Watt About Here</h1>
+    <h1>
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="pin" d="M16 1.5C10.2 1.5 5.5 6.1 5.5 11.8c0 7.6 10.5 18.7 10.5 18.7s10.5-11.1 10.5-18.7C26.5 6.1 21.8 1.5 16 1.5z"/>
+        <path class="bolt" d="M17.8 5.5 10.6 13.6h4.5l-1.6 6.1 7.4-8.3h-4.5z"/>
+      </svg>
+      Watt About Here
+    </h1>
     <div class="theme in-bar" role="group" aria-label="Appearance">
       <label class="style-pick"><span class="text">Style</span>
         <select data-style-select title="Choose a look. Basic is plain black and white.">
@@ -34,7 +41,7 @@
         id="zip"
         inputmode="numeric"
         maxlength="5"
-        placeholder="e.g. 79601"
+        placeholder="Your ZIP code"
         autocomplete="off"
         aria-label="Zip code"
       >
@@ -47,14 +54,33 @@
     <a href="#dc">Nearest Data Centers</a>
   </nav>
 
+  <section id="intro">
+    <p>Data centers use large amounts of electricity and water. Enter a U.S. ZIP code to see its local water, power and household-cost conditions, summarized as a Watt Fit Score from 0 to 100. A higher score means more room to absorb a large new load. The score describes the area. It does not predict the effect of any specific data center or recommend for or against one.</p>
+    <details>
+      <summary>How the score is calculated</summary>
+      <p>The score combines three categories. Each category is first turned into a number from 0 to 100, where 100 is best, and no category counts for less than 5. The categories are then combined as a weighted geometric mean, so one very weak category pulls the whole score down.</p>
+      <ul>
+        <li><strong>Water (35%):</strong> baseline water stress and drought.</li>
+        <li><strong>Energy (40%):</strong> grid carbon intensity.</li>
+        <li><strong>Community (25%):</strong> energy burden, the share of household income spent on energy.</li>
+      </ul>
+      <p>Scores of 65 or more are Favorable, 45 to 64 are Mixed, 25 to 44 are Unfavorable, and below 25 are Poor. A red flag appears when any one category is below 30. Other measures on this page, such as 2030 water stress, electricity price, air standards and natural hazard risk, are shown as context and are not part of the score.</p>
+    </details>
+  </section>
+
   <section id="status">
+    <div id="results_head" hidden>
+      <h2 id="results_title"></h2>
+      <p id="results_hint" role="status"></p>
+    </div>
     <div id="status_out" aria-live="polite"></div>
   </section>
 
   <section id="dc">
     <p id="dc_msg" role="status"></p>
-    <details id="dc_list" open>
-      <summary>Nearest data centers</summary>
+    <div id="dc_sizes"></div>
+    <details id="dc_list">
+      <summary>List of the nearest data centers</summary>
       <div id="dc_out"></div>
     </details>
     <p id="dc_attr" class="meta"></p>
@@ -71,14 +97,20 @@
   <script src="./public/render.js"></script>
   <script src="./public/floating.js"></script>
   <script defer>
-    function submit(e, value) {
+    function submit(e, value, isExample) {
       e.preventDefault();
       const zip_code = value ?? document.getElementById("zip").value.trim();
-      lookup(zip_code, "./public/data").then(createStatus);
+      lookup(zip_code, "./public/data").then((data) => {
+        createStatus(data);
+        setResultsLabel(data, isExample === true);
+      });
       dc(zip_code);
     }
-    submit({ preventDefault: () => {} }, "79601");
+    submit({ preventDefault: () => {} }, "79601", true);
     document.getElementById("form").addEventListener("submit", submit);
+    document.getElementById("zip").addEventListener("input", updateZipHint);
+    // A refresh can restore text typed earlier, so check again once the page is shown.
+    window.addEventListener("pageshow", updateZipHint);
   </script>
 </body>
 </html>

@@ -26,8 +26,8 @@ const SIZE_UNITS = {
     label: "football fields",
     format: function (sqft) {
       const n = sqft / FIELD_SQFT;
-      if (n < 0.1) return "< 0.1";
-      return n < 10 ? n.toFixed(1) : Math.round(n).toLocaleString("en-US");
+      if (n < 1) return "<1";
+      return n < 10 ? String(Number(n.toFixed(1))) : Math.round(n).toLocaleString("en-US");
     },
   },
   sqft: { label: "square feet", format: function (sqft) { return Math.round(sqft).toLocaleString("en-US"); } },
@@ -63,6 +63,7 @@ const PAGE = 10;
 const view = {
   zip: "",
   rows: [],
+  near: [],
   within: 0,
   sortKey: "distance",
   sortDir: 1,
@@ -179,12 +180,138 @@ function facilityHeader() {
   return th;
 }
 
+// An area in the unit chosen in the size dropdown, such as "50 football fields" or "2,900,000 square feet".
+function areaText(sqft) {
+  if (!sqft) return "0 " + SIZE_UNITS[view.sizeUnit].label;
+  const unit = SIZE_UNITS[view.sizeUnit];
+  const value = unit.format(sqft);
+  const single = view.sizeUnit === "fields" && (value === "<1" || value === "1");
+  return value + " " + (single ? "football field" : unit.label);
+}
+
+// ", taking up a combined 50 football fields of floor space"
+function combinedFloorSpace(sqft) {
+  return ", taking up a combined " + areaText(sqft) + " of floor space";
+}
+
+// Size groups for the picture of how big the nearby data centers are. A football field is 57,600 sq ft.
+// There is no official floor space cutoff for a hyperscale data center. Industry definitions combine many servers,
+// a minimum floor area and a large power draw (often tens of megawatts or more), and the data here has floor space only.
+// So the page lists the largest nearby data centers instead of sorting them into invented size classes.
+const LARGEST_SHOWN = 5;
+
+// Size groups. There is no official floor space cutoff, so the cutoffs are whole numbers of football fields
+// (1 and 20) that land near the smallest quarter and the largest tenth of U.S. data centers in the data.
+// The share of U.S. data centers in each group is counted from the data, not assumed.
+const SIZE_CLASSES = { smallMax: FIELD_SQFT, largeMin: 20 * FIELD_SQFT };
+const SIZE_GROUPS = (function () {
+  const sizes = window.DATA.facilities.map(function (f) { return f.sqft; }).filter(Boolean);
+  const share = function (test) { return Math.round(100 * sizes.filter(test).length / sizes.length) + "%"; };
+  return [
+    { max: SIZE_CLASSES.smallMax, nation: share(function (n) { return n < SIZE_CLASSES.smallMax; }) },
+    { max: SIZE_CLASSES.largeMin, nation: share(function (n) { return n >= SIZE_CLASSES.smallMax && n < SIZE_CLASSES.largeMin; }) },
+    { max: Infinity, nation: share(function (n) { return n >= SIZE_CLASSES.largeMin; }) },
+  ];
+})();
+
+function groupLabel(i) {
+  const unit = SIZE_UNITS[view.sizeUnit];
+  if (i === 0) return "Under " + areaText(SIZE_CLASSES.smallMax);
+  if (i === 1) return unit.format(SIZE_CLASSES.smallMax) + " to " + areaText(SIZE_CLASSES.largeMin);
+  return areaText(SIZE_CLASSES.largeMin) + " or more";
+}
+
+function sizeNote() {
+  return "The very largest data centers are often called hyperscale or AI data centers. They are the ones in the news lately because they are so much bigger and can use as much electricity as a small city. There is no official floor space cutoff for them, and floor space alone cannot say which ones count, because industry definitions rely on power use and number of servers. So the groups below are relative: the cutoffs are not industry standards, they are round numbers that put roughly the smallest quarter and the largest tenth of U.S. data centers in the outer groups. Smaller data centers generally use far less power and water. (Sources: Congressional Research Service, Data Centers and Their Energy Consumption, R48646, and the 2024 Lawrence Berkeley National Laboratory data center report.)";
+}
+
+function groupTable(near) {
+  const groups = SIZE_GROUPS.map(function (g, i) { return { label: groupLabel(i), nation: g.nation, count: 0, sqft: 0 }; });
+  near.forEach(function (row) {
+    const sqft = row.f.sqft;
+    if (!sqft) return;
+    const g = groups[SIZE_GROUPS.findIndex(function (x) { return sqft < x.max; })];
+    g.count += 1;
+    g.sqft += sqft;
+  });
+  const table = make("table", "size-table");
+  table.appendChild(make("caption", "", "Data centers within 10 miles, compared with all U.S. data centers"));
+  const head = table.createTHead().insertRow();
+  ["Size of each data center", "How many here", "Floor space together (" + SIZE_UNITS[view.sizeUnit].label + ")", "Share of U.S. data centers in this group"].forEach(function (text, i) {
+    const th = make("th", i === 1 || i === 2 || i === 3 ? "num" : "", text);
+    th.scope = "col";
+    head.appendChild(th);
+  });
+  const body = table.createTBody();
+  groups.forEach(function (g) {
+    const tr = body.insertRow();
+    tr.appendChild(make("td", "", g.label));
+    tr.appendChild(make("td", "num", String(g.count)));
+    tr.appendChild(make("td", "num", SIZE_UNITS[view.sizeUnit].format(g.sqft)));
+    tr.appendChild(make("td", "num", g.nation));
+  });
+  return table;
+}
+
+// The largest data centers within 10 miles, with their sizes in the chosen unit.
+function sizePicture() {
+  const near = view.near;
+  const wrap = make("div", "size-picture");
+  wrap.appendChild(make("p", "size-note", sizeNote()));
+  wrap.appendChild(groupTable(near));
+  const sized = near.filter(function (r) { return r.f.sqft; }).sort(function (a, b) { return b.f.sqft - a.f.sqft; });
+  if (!sized.length) return wrap;
+
+  const table = make("table", "size-table largest-table");
+  const shown = sized.slice(0, LARGEST_SHOWN);
+  table.appendChild(make("caption", "", shown.length === 1 ? "The data center within 10 miles" : "The " + shown.length + " largest data centers within 10 miles"));
+  const head = table.createTHead().insertRow();
+  ["Facility name", "Size (" + SIZE_UNITS[view.sizeUnit].label + ")", "Distance"].forEach(function (text, i) {
+    const th = make("th", i ? "num" : "", text);
+    th.scope = "col";
+    head.appendChild(th);
+  });
+  const body = table.createTBody();
+  const distance = DISTANCE_UNITS[view.distUnit];
+  shown.forEach(function (row) {
+    const tr = body.insertRow();
+    tr.appendChild(facilityCell(row));
+    tr.appendChild(make("td", "num", SIZE_UNITS[view.sizeUnit].format(row.f.sqft)));
+    tr.appendChild(make("td", "num", (row.miles * distance.factor).toFixed(1) + " " + distance.short));
+  });
+  wrap.appendChild(table);
+  const unknown = near.length - sized.length;
+  wrap.appendChild(make("p", "size-largest",
+    (unknown ? unknown + " of the " + near.length + " data centers within 10 miles " + (unknown === 1 ? "has" : "have") + " no recorded size. " : "") +
+    "A football field is about 57,600 square feet."));
+  return wrap;
+}
+
+function renderSizes() {
+  const holder = document.getElementById("dc_sizes");
+  holder.textContent = "";
+  const picture = sizePicture();
+  if (picture) holder.appendChild(picture);
+}
+
 function renderSummary() {
   const unit = DISTANCE_UNITS[view.distUnit];
   const nearest = view.rows[0].miles * unit.factor;
-  document.getElementById("dc_msg").textContent =
-    view.within + (view.within === 1 ? " data center" : " data centers") +
-    " within 10 miles of " + view.zip + ". Nearest: " + nearest.toFixed(1) + " " + unit.label + ".";
+  const total = view.near.reduce(function (sum, r) { return sum + (r.f.sqft || 0); }, 0);
+  const unknown = view.near.filter(function (r) { return !r.f.sqft; }).length;
+  if (!view.within) {
+    const first = view.rows[0];
+    const name = first.f.name || "an unnamed facility";
+    document.getElementById("dc_msg").textContent = "No data centers within 10 miles of " + view.zip +
+      ". The nearest is " + nearest.toFixed(1) + " " + unit.label + " away to the " + first.direction + " (" + name + (place(first.f) ? ", " + place(first.f) : "") + ").";
+    return;
+  }
+  let text = view.within + (view.within === 1 ? " data center" : " data centers") + " within 10 miles of " + view.zip;
+  if (view.within && total) {
+    text += combinedFloorSpace(total);
+    if (unknown) text += " (not counting " + unknown + " of unknown size)";
+  }
+  document.getElementById("dc_msg").textContent = text + ". Nearest: " + nearest.toFixed(1) + " " + unit.label + ".";
 }
 
 function renderTable() {
@@ -207,6 +334,7 @@ function renderTable() {
   head.appendChild(sortHeader("size", "Size", "num", unitSelect("Size", SIZE_UNITS, view.sizeUnit, function (value) {
     view.sizeUnit = value;
     saveChoice("wah_size_unit", value);
+    renderSizes();
     renderTable();
   }, "size-unit")));
   head.appendChild(sortHeader("distance", "Distance", "num", unitSelect("Distance", DISTANCE_UNITS, view.distUnit, function (value) {
@@ -264,10 +392,14 @@ function renderTable() {
 function nearbySummary(zip) {
   const pt = window.DATA.zips[zip];
   if (!pt) return null;
+  let nearest = Infinity;
   const near = window.DATA.facilities.filter(function (f) {
-    return haversineMiles(pt[0], pt[1], f.lat, f.lon) <= 10;
+    const miles = haversineMiles(pt[0], pt[1], f.lat, f.lon);
+    if (miles < nearest) nearest = miles;
+    return miles <= 10;
   });
   return {
+    nearest: nearest,
     count: near.length,
     sqft: near.reduce(function (sum, f) { return sum + (f.sqft || 0); }, 0),
     unknown: near.filter(function (f) { return !f.sqft; }).length,
@@ -283,6 +415,7 @@ function dc(zip) {
     " " +
     window.DATA.attribution.zip;
   dc_out.textContent = "";
+  document.getElementById("dc_sizes").textContent = "";
   dc_msg.className = "";
   dc_list.hidden = true;
   if (!/^\d{5}$/.test(zip)) {
@@ -304,12 +437,14 @@ function dc(zip) {
   }).sort(function (a, b) { return a.miles - b.miles; });
 
   view.zip = zip;
-  view.within = all.filter(function (r) { return r.miles <= 10; }).length;
+  view.near = all.filter(function (r) { return r.miles <= 10; });
+  view.within = view.near.length;
   view.rows = all.slice(0, POOL).map(function (r, i) { r.rank = i + 1; return r; });
   view.sortKey = "distance";
   view.sortDir = 1;
   view.shown = PAGE;
   dc_list.hidden = false;
+  renderSizes();
   document.getElementById("jump_dc").textContent = view.within
     ? "↓ " + view.within + (view.within === 1 ? " data center" : " data centers")
     : "↓ Nearest data centers";

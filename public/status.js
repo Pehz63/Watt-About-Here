@@ -176,9 +176,10 @@ async function lookup(zip, base = '/data') {
       },
       nriScore: {
         title: 'National natural hazard risk',
-        unit: `${ordinalSuffix(nriZip ?? nri)} percentile`,
+        unit: `${ordinalSuffix(Math.round(nriZip ?? nri))} percentile`,
         ...SOURCES.nri,
         value: nriZip != null ? nriZip : nri,
+        display: Math.round(nriZip ?? nri),
         rating: nriRating,
         scale: nriZip != null ? 'ZIP (from census tracts)' : 'county',
       },

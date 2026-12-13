@@ -507,11 +507,6 @@ figcaption {
 .radar tspan.poor {
   fill: var(--poor);
 }
-.chart-title {
-  font-size: .9rem;
-  font-weight: 600;
-  text-align: center;
-}
 .card-head {
   display: flex;
   flex-wrap: wrap;
@@ -1110,3 +1105,106 @@ html[data-style="basic"] #input {
 .nearby {
   font-size: .95rem;
 }
+
+h1 {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.logo {
+  flex: none;
+  width: 1.9rem;
+  height: 1.9rem;
+}
+.logo .pin {
+  fill: currentColor;
+}
+.logo .bolt {
+  fill: var(--bar-bg);
+}
+#intro {
+  max-width: 52rem;
+  margin-bottom: 1rem;
+}
+#intro p {
+  margin: 0 0 .5rem;
+}
+#intro details {
+  margin-top: .25rem;
+}
+#intro ul {
+  list-style: disc;
+  padding-left: 1.2rem;
+  margin: 0 0 .5rem;
+}
+
+#results_head {
+  margin-bottom: .75rem;
+}
+#results_title {
+  margin: 0;
+  font-size: 1.75rem;
+  color: var(--brand);
+}
+#results_title .where {
+  font-weight: 400;
+  color: var(--muted);
+}
+#results_hint {
+  margin: .25rem 0 0;
+  color: var(--muted);
+}
+#results_hint:empty {
+  display: none;
+}
+#results_hint.mismatch {
+  padding: .4rem .75rem;
+  color: var(--ink);
+  background-color: var(--hover);
+  border-left: .3rem solid var(--accent);
+  border-radius: .25rem;
+  font-weight: 600;
+}
+@media (max-width: 40rem) {
+  #results_title {
+    font-size: 1.4rem;
+  }
+}
+
+.size-picture {
+  margin: .25rem 0 1rem;
+  max-width: 48rem;
+  overflow-x: auto;
+}
+.size-table caption {
+  text-align: left;
+  font-weight: 600;
+  padding: 0 0 .4rem;
+}
+.size-table tfoot th, .size-table tfoot td {
+  font-weight: 600;
+  border-bottom: none;
+}
+.size-table td.share {
+  white-space: nowrap;
+}
+.share-bar {
+  display: inline-block;
+  vertical-align: middle;
+  height: .8rem;
+  max-width: 6rem;
+  min-width: 2px;
+  margin-right: .4rem;
+  border-radius: .2rem;
+  background-color: var(--accent);
+}
+.share-text {
+  vertical-align: middle;
+}
+.size-largest {
+  margin: .25rem 0 0;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.size-note { margin: 0.6rem 0 0; max-width: 46rem; font-size: 0.95rem; }

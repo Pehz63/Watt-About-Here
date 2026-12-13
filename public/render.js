@@ -90,7 +90,7 @@ function radarChart(data) {
   const summary = axes.map((a) => `${INPUT_NAMES[a.key]} ${a.level ? LEVELS[a.level].word : a.missing}`).join(', ');
   const svg = svgEl('svg', {
     viewBox: '0 12 340 246', class: 'radar', role: 'img',
-    'aria-label': `How favorable local conditions are: ${summary}`,
+    'aria-label': `The inputs behind the score: ${summary}`,
   });
 
   for (const share of [0.25, 0.5, 0.75, 1]) svg.append(svgEl('polygon', { points: ring(share), class: 'grid' }));
@@ -131,9 +131,15 @@ function radarChart(data) {
   }
 
   return el('figure', {},
-    el('p', { class: 'chart-title' }, 'How favorable are local conditions?'),
     svg,
-    el('figcaption', {}, 'Farther from the center is better.'));
+    el('figcaption', {}, 'The four inputs behind the score. Farther from the center is better.'));
+}
+
+// The weakest category, with the inputs that make it up so it matches the chart.
+function limitingText(wfs) {
+  const category = SCORE_CATEGORIES[wfs.limiting];
+  const inputs = category.inputs.filter((k) => wfs.sub_scores[k] != null).map((k) => INPUT_NAMES[k]);
+  return inputs.length ? `${category.name} (${inputs.join(', ')})` : category.name;
 }
 
 // One line of context under the score: how many data centers are close by and how much floor space they have.
@@ -142,17 +148,13 @@ function nearbyLine(zip) {
   if (!near) return null;
   const sentence = [];
   if (near.count === 0) {
-    sentence.push('No data centers within 10 miles.');
+    sentence.push(`No data centers within 10 miles. The nearest is about ${Math.round(near.nearest)} miles away.`);
   } else {
     const noun = near.count === 1 ? 'data center' : 'data centers';
     let size = '';
     if (near.sqft > 0) {
-      const amount = near.sqft >= 1e6
-        ? `${(near.sqft / 1e6).toFixed(1)} million sq ft`
-        : `${(Math.round(near.sqft / 1000) * 1000).toLocaleString('en-US')} sq ft`;
-      const fields = Math.round(near.sqft / 57600);
-      size = `, about ${amount}${fields >= 1 ? ` (${fields.toLocaleString('en-US')} football fields)` : ''}`;
-      if (near.unknown) size += ` plus ${near.unknown} of unknown size`;
+      size = combinedFloorSpace(near.sqft);
+      if (near.unknown) size += ` (not counting ${near.unknown} of unknown size)`;
     }
     sentence.push(`${near.count} ${noun} within 10 miles${size}.`);
   }
@@ -178,7 +180,7 @@ function scorePanel(data) {
 
   const facts = el('div', { class: 'facts' });
   if (hasScore) {
-    facts.append(el('p', {}, el('strong', {}, 'Limiting category: '), SCORE_CATEGORIES[wfs.limiting].name));
+    facts.append(el('p', {}, el('strong', {}, 'Limiting category: '), limitingText(wfs)));
     const held = wfs.reasons.map((k) => {
       const stars = starsFromScore(wfs.sub_scores[k]);
       return stars ? `${INPUT_NAMES[k]} (${LEVELS[levelFor(stars)].word})` : INPUT_NAMES[k];
@@ -231,7 +233,7 @@ function metricTile(data, metric) {
   return el('li', { class: 'tile' },
     el('h4', {}, SHORT_NAMES[key]),
     hasValue
-      ? el('p', { class: `value ${levelFor(stars) ?? ''}` }, String(detail.value),
+      ? el('p', { class: `value ${levelFor(stars) ?? ''}` }, String(detail.display ?? detail.value),
           el('span', { class: attached ? 'unit attached' : 'unit' }, detail.unit))
       : el('p', { class: 'no-score' }, 'No data'),
     hasValue ? starRow(stars) : null,
@@ -291,4 +293,37 @@ function createStatus(data) {
       el('div', {}, toggleAllButton('Expand all', true), toggleAllButton('Collapse all', false))),
     ...metricGroups(data),
     el('p', { class: 'meta' }, data.note));
+}
+
+// The heading that says which ZIP code the results below are for.
+let shownZip = null;
+let shownIsExample = false;
+
+function setResultsLabel(data, isExample) {
+  shownZip = data ? data.zip : null;
+  shownIsExample = Boolean(data) && isExample;
+  const head = document.getElementById('results_head');
+  head.hidden = !data;
+  if (data) {
+    const state = STATE_NAMES[String(data.county).slice(0, 2)];
+    const title = document.getElementById('results_title');
+    title.textContent = `${isExample ? 'Example results for' : 'Results for'} ZIP code ${data.zip}`;
+    if (state) title.append(el('span', { class: 'where' }, ` in ${state}`));
+  }
+  updateZipHint();
+}
+
+// Warns when the box holds a different ZIP code than the one being shown, for example after a refresh.
+function updateZipHint() {
+  const hint = document.getElementById('results_hint');
+  const typed = document.getElementById('zip').value.trim();
+  hint.className = '';
+  if (shownZip && typed && typed !== shownZip) {
+    hint.className = 'mismatch';
+    hint.textContent = `You typed ${typed}, but these results are for ${shownZip}. Press "Look Up Your Zip Code" to see ${typed}.`;
+  } else if (shownIsExample) {
+    hint.textContent = 'This is an example. Enter your own ZIP code above to see your area.';
+  } else {
+    hint.textContent = '';
+  }
 }
