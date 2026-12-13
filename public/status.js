@@ -128,6 +128,7 @@ async function lookup(zip, base = '/data') {
         value: rate,
         scale: rateIsState ? 'state average (no utility-level rate for this county)'
                            : 'county (customer-weighted)',
+        utility: CORE.utilities[utilIdx] ?? null,
       },
       lowIncomeEnergyBurdenPct: {
         title: 'Income spent on energy',

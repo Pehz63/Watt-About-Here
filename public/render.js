@@ -136,6 +136,30 @@ function radarChart(data) {
     el('figcaption', {}, 'Farther from the center is better.'));
 }
 
+// One line of context under the score: how many data centers are close by and how much floor space they have.
+function nearbyLine(zip) {
+  const near = typeof nearbySummary === 'function' ? nearbySummary(zip) : null;
+  if (!near) return null;
+  const sentence = [];
+  if (near.count === 0) {
+    sentence.push('No data centers within 10 miles.');
+  } else {
+    const noun = near.count === 1 ? 'data center' : 'data centers';
+    let size = '';
+    if (near.sqft > 0) {
+      const amount = near.sqft >= 1e6
+        ? `${(near.sqft / 1e6).toFixed(1)} million sq ft`
+        : `${(Math.round(near.sqft / 1000) * 1000).toLocaleString('en-US')} sq ft`;
+      const fields = Math.round(near.sqft / 57600);
+      size = `, about ${amount}${fields >= 1 ? ` (${fields.toLocaleString('en-US')} football fields)` : ''}`;
+      if (near.unknown) size += ` plus ${near.unknown} of unknown size`;
+    }
+    sentence.push(`${near.count} ${noun} within 10 miles${size}.`);
+  }
+  return el('p', { class: 'nearby' }, el('strong', {}, 'Nearby: '), sentence.join(' '),
+    el('span', { class: 'meta' }, ' This is context and is not part of the score.'));
+}
+
 function scorePanel(data) {
   const { wfs } = data;
   const entries = Object.entries(SCORE_CATEGORIES);
@@ -164,6 +188,8 @@ function scorePanel(data) {
   for (const key of wfs.red_flags) {
     facts.append(el('p', { class: 'red-flag' }, `⚠ Red flag: the ${SCORE_CATEGORIES[key].name.toLowerCase()} score is below 30 out of 100.`));
   }
+  const nearby = nearbyLine(data.zip);
+  if (nearby) facts.append(nearby);
 
   return el('div', { class: 'card score-card', id: 'score' },
     headline,
@@ -216,6 +242,9 @@ function metricTile(data, metric) {
       el('p', {}, about.what),
       el('p', {}, el('strong', {}, 'Why it matters: '), about.why),
       el('p', {}, el('strong', {}, 'How it differs: '), about.differs),
+      detail.utility
+        ? el('p', {}, el('strong', {}, 'Utility: '), `${detail.utility.replace(/ - \([A-Z]{2}\)$/, '')}. This is the utility recorded for the county, which may not serve every address in it.`)
+        : null,
       el('p', {}, el('strong', {}, 'Rating: '), RATING_GUIDE[key](data)),
       el('p', { class: 'meta' }, `Measured for: ${detail.scale}. Source: `,
         el('a', { href: detail.href, target: '_blank', rel: 'noopener' }, detail.source))));

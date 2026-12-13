@@ -1106,3 +1106,7 @@ html[data-style="basic"] #input {
     font-size: 4rem;
   }
 }
+
+.nearby {
+  font-size: .95rem;
+}

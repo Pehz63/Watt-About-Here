@@ -260,6 +260,20 @@ function renderTable() {
   }
 }
 
+// Data centers within 10 miles of a ZIP, for the line under the score. Returns null when the ZIP has no location.
+function nearbySummary(zip) {
+  const pt = window.DATA.zips[zip];
+  if (!pt) return null;
+  const near = window.DATA.facilities.filter(function (f) {
+    return haversineMiles(pt[0], pt[1], f.lat, f.lon) <= 10;
+  });
+  return {
+    count: near.length,
+    sqft: near.reduce(function (sum, f) { return sum + (f.sqft || 0); }, 0),
+    unknown: near.filter(function (f) { return !f.sqft; }).length,
+  };
+}
+
 function dc(zip) {
   const dc_msg = document.getElementById("dc_msg");
   const dc_out = document.getElementById("dc_out");

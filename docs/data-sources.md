@@ -76,7 +76,7 @@ Last checked: 2026-12-08. Data fixes made this day are in [data-fixes.md](data-f
 - **Access:** [Data page](https://www.eia.gov/electricity/data/eia861/), [2025 final (ZIP)](https://www.eia.gov/electricity/data/eia861/zip/f8612025.zip).
 - **License:** Not stated on the data page.
 - **Vintage:** The data year behind our values is not recorded.
-- **In our data:** `rate_cents_kwh`, `utility_idx`, `rate_is_state_avg`.
+- **In our data:** `rate_cents_kwh`, `utility_idx`, `rate_is_state_avg`. The utility name is shown in the electricity price card's details, for the 3,083 counties that have one.
 
 ### EPA Green Book
 
