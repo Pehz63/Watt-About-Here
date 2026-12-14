@@ -89,7 +89,7 @@ function radarChart(data) {
   });
   const summary = axes.map((a) => `${INPUT_NAMES[a.key]} ${a.level ? LEVELS[a.level].word : a.missing}`).join(', ');
   const svg = svgEl('svg', {
-    viewBox: '0 12 340 246', class: 'radar', role: 'img',
+    viewBox: '0 12 340 266', class: 'radar', role: 'img',
     'aria-label': `The inputs behind the score: ${summary}`,
   });
 
@@ -175,12 +175,12 @@ function scorePanel(data) {
       ? el('p', { class: 'score' }, String(wfs.display), el('span', {}, ' / 100'))
       : el('p', { class: 'no-score' }, 'No overall score'),
     hasScore
-      ? el('p', { class: 'band' }, level ? `${LEVELS[level].shape} ${wfs.band}` : wfs.band)
+      ? el('p', { class: 'band' }, level ? `${LEVELS[level].shape} ${BAND_NAMES[wfs.band] ?? wfs.band}` : wfs.band)
       : el('p', {}, `Missing data: ${empty.join(', ') || 'one or more categories'}.`));
 
   const facts = el('div', { class: 'facts' });
   if (hasScore) {
-    facts.append(el('p', {}, el('strong', {}, 'Limiting category: '), limitingText(wfs)));
+    facts.append(el('p', {}, el('strong', {}, 'Weakest category: '), limitingText(wfs)));
     const held = wfs.reasons.map((k) => {
       const stars = starsFromScore(wfs.sub_scores[k]);
       return stars ? `${INPUT_NAMES[k]} (${LEVELS[levelFor(stars)].word})` : INPUT_NAMES[k];
@@ -200,27 +200,29 @@ function scorePanel(data) {
     el('div', { class: 'score-notes' }, partialNote(wfs), verifyNote()));
 }
 
-// Which score inputs are missing, collapsed to one line.
+// What the score leaves out. The score uses four measures. Spare grid capacity is not included in this version,
+// and a ZIP code can also lack data for one of the four measures.
 function partialNote(wfs) {
   const lines = [];
-  let count = 0;
-  for (const [key, category] of Object.entries(SCORE_CATEGORIES)) {
-    if (wfs.categories[key] == null || !wfs.partial[key]) continue;
-    const missing = category.inputs.filter((k) => wfs.sub_scores[k] == null).map((k) => INPUT_NAMES[k]);
-    count += missing.length;
-    lines.push(el('p', {}, `${category.name} score is partial. Not included: ${missing.join(', ')}.`));
+  const used = ['B', 'f', 'c', 'b'];
+  const absent = used.filter((k) => wfs.sub_scores[k] == null).map((k) => INPUT_NAMES[k]);
+  if (absent.length) {
+    lines.push(el('p', {}, `No data for this area: ${absent.join(', ')}. The score is based on the measures that are available.`));
   }
-  if (!lines.length) return null;
+  lines.push(el('p', {}, `Not part of this score: ${INPUT_NAMES.h}. That data is not included in this version, so the energy score rests on electricity emissions alone.`));
+  lines.push(el('p', {}, 'Other measures shown below, such as electricity price, natural hazard risk and air standards, give context and are not part of the score.'));
   return el('details', {},
-    el('summary', {}, `Partial score: ${count} measure${count === 1 ? '' : 's'} not included`),
+    el('summary', {}, 'What the score leaves out'),
     ...lines);
 }
 
 function verifyNote() {
   return el('details', { class: 'verify' },
-    el('summary', {}, `⚠ ${VERIFY_ITEMS.length} things to verify yourself`),
-    el('p', {}, 'The score does not cover these. Ask about them for any specific proposal.'),
-    el('ul', {}, ...VERIFY_ITEMS.map((text) => el('li', {}, text))));
+    el('summary', {}, `Questions to ask about a specific proposal (${VERIFY_ITEMS.length})`),
+    el('p', {}, 'The score describes the area. It cannot say anything about how a particular data center would be built or run. These are questions worth asking about any specific proposal.'),
+    el('ul', {}, ...VERIFY_ITEMS.map((item) => el('li', {},
+      el('strong', {}, item.ask),
+      el('span', {}, ` ${item.why}`)))));
 }
 
 function metricTile(data, metric) {
@@ -292,7 +294,28 @@ function createStatus(data) {
       el('p', { class: 'meta' }, `Local conditions for ${data.zip}. More stars is better.`),
       el('div', {}, toggleAllButton('Expand all', true), toggleAllButton('Collapse all', false))),
     ...metricGroups(data),
-    el('p', { class: 'meta' }, data.note));
+    el('p', { class: 'meta' }, data.note),
+    sourcesNote());
+}
+
+// A visible list of where the data comes from. The tiles carry the same names and links in their details.
+function sourcesNote() {
+  const list = [
+    ['Water stress', SOURCES.aqueduct],
+    ['Drought', SOURCES.usdm],
+    ['Electricity emissions', SOURCES.egrid],
+    ['Energy bills vs. income', SOURCES.lead],
+    ['Electricity price', SOURCES.eia861],
+    ['Natural hazard risk', SOURCES.nri],
+    ['Air standards', SOURCES.greenbook],
+    ['Data centers', { source: 'IM3 Open Source Data Center Atlas, Pacific Northwest National Laboratory', href: 'https://doi.org/10.57931/17054299' }],
+  ];
+  const parts = [];
+  list.forEach(([what, src], i) => {
+    if (i) parts.push(' ');
+    parts.push(`${what}: `, el('a', { href: src.href }, src.source), '.');
+  });
+  return el('p', { class: 'meta', id: 'sources' }, el('strong', {}, 'Where the data comes from. '), ...parts);
 }
 
 // The heading that says which ZIP code the results below are for.

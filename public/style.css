@@ -357,11 +357,15 @@ ul {
   color: var(--accent);
 }
 .verify ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: .25rem 1.5rem;
   padding-left: 1.2rem;
   list-style: disc;
+  max-width: 52rem;
+}
+.verify li {
+  margin: 0 0 .5rem;
+}
+.verify li strong {
+  display: block;
 }
 .group {
   display: grid;
@@ -1113,14 +1117,22 @@ h1 {
 }
 .logo {
   flex: none;
-  width: 1.9rem;
-  height: 1.9rem;
+  height: 3.4rem;
+  width: auto;
 }
-.logo .pin {
-  fill: currentColor;
+/* Solid shield in the on-bar accent color, with the letters and bolt cut out in the bar color. */
+.logo .sh {
+  fill: var(--ring);
 }
-.logo .bolt {
+.logo .lt,
+.logo .bt {
   fill: var(--bar-bg);
+}
+#credits {
+  margin-top: 1.5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
 }
 #intro {
   max-width: 52rem;
@@ -1208,3 +1220,7 @@ h1 {
 }
 
 .size-note { margin: 0.6rem 0 0; max-width: 46rem; font-size: 0.95rem; }
+
+.size-note p { margin: 0 0 .5rem; max-width: 46rem; }
+.size-how { margin: 0 0 .75rem; max-width: 46rem; }
+#sources a { overflow-wrap: anywhere; }

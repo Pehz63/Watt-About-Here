@@ -23,10 +23,10 @@ const SHORT_NAMES = {
   waterStress2030Score: 'Water stress in 2030',
   severeDroughtSharePct10y: 'Severe drought',
   residentialRateCentsPerKwh: 'Electricity price',
-  gridAvgLbCo2PerMwh: 'Grid carbon',
-  gridMarginalLbCo2PerMwh: 'Marginal grid carbon',
+  gridAvgLbCo2PerMwh: 'Electricity emissions',
+  gridMarginalLbCo2PerMwh: 'Marginal electricity emissions',
   reserveHeadroom2030Pct: 'Spare grid capacity in 2030',
-  lowIncomeEnergyBurdenPct: 'Energy burden',
+  lowIncomeEnergyBurdenPct: 'Energy bills vs. income',
   ozonePm25NonattainmentPollutants: 'Air standards failed',
   nriScore: 'Natural hazard risk',
 };
@@ -75,7 +75,7 @@ const ABOUT = {
   residentialRateCentsPerKwh: {
     what: 'The average price households pay for one kilowatt-hour (kWh) of electricity.',
     why: 'Large new power users can require new power plants and lines. Households with high rates have less room for added costs.',
-    differs: 'This is the price of electricity. Energy burden is the share of income that energy bills take up.',
+    differs: 'This is the price of electricity. Energy bills vs. income is the share of income that energy bills take up.',
   },
   gridAvgLbCo2PerMwh: {
     what: 'The average greenhouse gas released for each megawatt-hour generated in your regional grid, in pounds of carbon dioxide equivalent.',
@@ -100,7 +100,7 @@ const ABOUT = {
   ozonePm25NonattainmentPollutants: {
     what: 'How many of two federal air standards your county fails: ozone (smog) and fine particles (PM2.5).',
     why: 'Data centers often have diesel or gas backup generators that add to local air pollution.',
-    differs: 'This is about local air and health. Grid carbon intensity is about climate emissions across a whole region.',
+    differs: 'This is about local air and health. Electricity emissions are about climate emissions across a whole region.',
   },
   nriScore: {
     what: 'How your area ranks for expected harm from natural hazards such as floods, storms, heat, and wildfire. A higher percentile means more risk.',
@@ -128,36 +128,73 @@ const VALID_RANGES = {
 // Rating level for each score band.
 const BAND_LEVELS = { Favorable: 'good', Mixed: 'fair', Unfavorable: 'poor', Poor: 'poor' };
 
+// How each score band is worded on the page. The band is a statement about spare capacity in the area,
+// so the words describe room and do not say whether a data center is a good or bad idea.
+const BAND_NAMES = { Favorable: 'Plenty of room', Mixed: 'Some room', Unfavorable: 'Little room', Poor: 'Very little room' };
+
 // Radar chart axes and the names of the score inputs, keyed as in `wfs.sub_scores`.
 const INPUT_NAMES = {
   B: 'baseline water stress',
   f: 'drought',
-  c: 'grid carbon intensity',
-  h: '2030 reserve margin headroom',
-  b: 'energy burden',
+  c: 'electricity emissions',
+  h: 'spare grid capacity in 2030',
+  b: 'energy bills vs. income',
   n: 'natural hazard risk',
 };
 const RADAR_AXES = [
   { key: 'B', metric: 'waterStressScore', lines: ['Water stress'] },
   { key: 'f', metric: 'severeDroughtSharePct10y', lines: ['Drought'] },
-  { key: 'c', metric: 'gridAvgLbCo2PerMwh', lines: ['Grid carbon'] },
-  { key: 'b', metric: 'lowIncomeEnergyBurdenPct', lines: ['Energy', 'burden'] },
+  { key: 'c', metric: 'gridAvgLbCo2PerMwh', lines: ['Electricity', 'emissions'] },
+  { key: 'b', metric: 'lowIncomeEnergyBurdenPct', lines: ['Energy bills', 'vs. income'] },
 ];
 const SCORE_CATEGORIES = {
   water: { name: 'Water', inputs: ['B', 'f'] },
-  energy: { name: 'Energy', inputs: ['c', 'h'] },
-  community: { name: 'Community', inputs: ['b', 'n'] },
+  energy: { name: 'Energy', inputs: ['c'] },
+  community: { name: 'Community', inputs: ['b'] },
 };
 
+// Questions to ask about a specific proposal. The score covers local conditions only, not the project itself.
 const VERIFY_ITEMS = [
-  'On-site generators',
-  'Noise and distance to homes',
-  'Local utility capacity',
-  'Cooling design',
-  'Grid upgrade costs',
-  'Permitting',
-  'Power deals for the project',
-  'Benefits to the community',
+  {
+    topic: 'Backup generators',
+    ask: 'Will it run backup generators, and how often will they be tested or used?',
+    why: 'Diesel and gas generators add to local air pollution when they run, and test runs can be loud.',
+  },
+  {
+    topic: 'Noise and distance to homes',
+    ask: 'How close is it to homes, and how loud will the cooling equipment be?',
+    why: 'Cooling fans and generators can be heard in nearby neighborhoods, and the site plan shows how far away homes are.',
+  },
+  {
+    topic: 'Local utility capacity',
+    ask: 'Has the local utility said it can supply the project, and by when?',
+    why: 'This score uses regional grid data. It does not know what your utility\u2019s own lines and plants can handle.',
+  },
+  {
+    topic: 'Cooling design',
+    ask: 'How will it be cooled, and how much water will that use in a year?',
+    why: 'Water cooling can use millions of gallons a year. Air cooling uses less water but more electricity.',
+  },
+  {
+    topic: 'Grid upgrade costs',
+    ask: 'Who pays for new power lines or plants, the company or all of the utility\u2019s customers?',
+    why: 'Depending on the utility\u2019s rules, upgrade costs can end up in everyone\u2019s electricity rates.',
+  },
+  {
+    topic: 'Permits and public hearings',
+    ask: 'Which approvals does it need, and when can residents comment?',
+    why: 'Zoning, air and water permits decide what is allowed, and hearings are where residents can be heard.',
+  },
+  {
+    topic: 'Power contract',
+    ask: 'Does the company have a special electricity contract, and is it public?',
+    why: 'Contract terms affect how the cost of serving the project is shared with other customers.',
+  },
+  {
+    topic: 'What the community is offered',
+    ask: 'What is the community being offered, and is it written into an agreement?',
+    why: 'Promises are easier to hold anyone to when they are written down.',
+  },
 ];
 
 // State names by the first two digits of a county code.

@@ -156,7 +156,7 @@ function unitSelect(name, options, current, onChange, focusId) {
 
 function facilityCell(row) {
   const td = make("td", "facility");
-  td.appendChild(row.f.name ? make("strong", "", row.f.name) : make("strong", "unknown", "Unnamed facility"));
+  td.appendChild(row.f.name ? make("strong", "", row.f.name) : make("strong", "unknown", "Name not recorded"));
   const detail = [row.f.operator, place(row.f)].filter(Boolean).join(" · ");
   if (detail) td.appendChild(make("div", "sub", detail));
   return td;
@@ -221,8 +221,17 @@ function groupLabel(i) {
   return areaText(SIZE_CLASSES.largeMin) + " or more";
 }
 
+// Two short sentences that are always visible, then the details of how the size groups work.
 function sizeNote() {
-  return "The very largest data centers are often called hyperscale or AI data centers. They are the ones in the news lately because they are so much bigger and can use as much electricity as a small city. There is no official floor space cutoff for them, and floor space alone cannot say which ones count, because industry definitions rely on power use and number of servers. So the groups below are relative: the cutoffs are not industry standards, they are round numbers that put roughly the smallest quarter and the largest tenth of U.S. data centers in the outer groups. Smaller data centers generally use far less power and water. (Sources: Congressional Research Service, Data Centers and Their Energy Consumption, R48646, and the 2024 Lawrence Berkeley National Laboratory data center report.)";
+  const wrap = make("div", "size-note");
+  wrap.appendChild(make("p", "", "The very largest data centers are often called hyperscale or AI data centers. They are the ones in the news because they are much bigger and can use as much electricity as a small city."));
+  const more = make("details", "size-how");
+  more.appendChild(make("summary", "", "How these size groups work"));
+  more.appendChild(make("p", "", "There is no official floor space cutoff for a hyperscale data center. Industry definitions rely on power use and the number of servers, which this data does not have, so floor space alone cannot say which ones count."));
+  more.appendChild(make("p", "", "The groups here are relative instead. The cutoffs (1 and 20 football fields) are not industry standards. They are round numbers that put roughly the smallest quarter and the largest tenth of U.S. data centers in the outer groups. Smaller data centers generally use far less power and water."));
+  more.appendChild(make("p", "", "Sources: Congressional Research Service, Data Centers and Their Energy Consumption (R48646), and the 2024 Lawrence Berkeley National Laboratory data center report."));
+  wrap.appendChild(more);
+  return wrap;
 }
 
 function groupTable(near) {
@@ -247,7 +256,7 @@ function groupTable(near) {
     const tr = body.insertRow();
     tr.appendChild(make("td", "", g.label));
     tr.appendChild(make("td", "num", String(g.count)));
-    tr.appendChild(make("td", "num", SIZE_UNITS[view.sizeUnit].format(g.sqft)));
+    tr.appendChild(make("td", "num", g.sqft ? SIZE_UNITS[view.sizeUnit].format(g.sqft) : "0"));
     tr.appendChild(make("td", "num", g.nation));
   });
   return table;
@@ -257,7 +266,7 @@ function groupTable(near) {
 function sizePicture() {
   const near = view.near;
   const wrap = make("div", "size-picture");
-  wrap.appendChild(make("p", "size-note", sizeNote()));
+  wrap.appendChild(sizeNote());
   wrap.appendChild(groupTable(near));
   const sized = near.filter(function (r) { return r.f.sqft; }).sort(function (a, b) { return b.f.sqft - a.f.sqft; });
   if (!sized.length) return wrap;
@@ -301,7 +310,7 @@ function renderSummary() {
   const unknown = view.near.filter(function (r) { return !r.f.sqft; }).length;
   if (!view.within) {
     const first = view.rows[0];
-    const name = first.f.name || "an unnamed facility";
+    const name = first.f.name || "a facility with no recorded name";
     document.getElementById("dc_msg").textContent = "No data centers within 10 miles of " + view.zip +
       ". The nearest is " + nearest.toFixed(1) + " " + unit.label + " away to the " + first.direction + " (" + name + (place(first.f) ? ", " + place(first.f) : "") + ").";
     return;

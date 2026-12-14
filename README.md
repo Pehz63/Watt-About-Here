@@ -73,4 +73,4 @@ Full setup instructions: [docs/development.md](docs/development.md).
 
 ## License
 
-Code and documentation: [MIT](LICENSE). Datasets keep their publishers' terms.
+Code and documentation: [MIT](LICENSE). Datasets keep their publishers' terms. The logo was designed by Ricardo Grijalva.
