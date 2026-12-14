@@ -43,7 +43,6 @@ Ask these in order. Follow what the person says, and do not defend the site. Ask
 
 - With about 10 participants, report counts and the median, not percentages or averages that imply precision. Show each person's before and after answers, for example a table of A1 to A3 against B1 to B3.
 - Do not claim statistical significance. Call the results descriptive and say so in the limitations.
-- Limitations worth naming: a small group, people who chose to take part, friends who may be generous, no comparison group, and the quiz and survey seen twice.
+- Limitations worth naming: a small group, people who chose to take part, friends who may be generous, no comparison group, and the quiz and form seen twice.
 - Quote the written answers and interviews. Quotes carry most of the weight at this sample size.
 - B14 is a direct report that the site changed a view, and A3 against B3 is the measured change. Report both, since people sometimes say nothing changed while their rating moved, or the reverse.
-- The wording of A2 and B2 differs from item C2 in [survey.md](survey.md). The score does not use natural hazards, so the hazard wording was replaced. Update survey.md to match, or retire it in favor of this file.
