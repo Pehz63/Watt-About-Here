@@ -2,7 +2,7 @@
 
 Give the same six items before and after using the site. Every item has a "Not sure" option so guesses are not counted as knowledge. Score one point per correct answer, and count "Not sure" as wrong. To shorten the quiz, drop Q6 first, then Q4.
 
-The answer key is not in this repository. It is in the private workspace at `report/quiz-answer-key.md`.
+The answer key is in [quiz-answer-key.md](quiz-answer-key.md). Do not show it to participants.
 
 Each item is based on text the site shows, so the quiz measures what the site teaches and not outside knowledge.
 
